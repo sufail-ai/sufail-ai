@@ -197,8 +197,8 @@ def is_automated_commit(author_name: str, author_email: str, message: str) -> bo
     lower_name = author_name.lower()
     lower_email = author_email.lower()
     return (
-        "github-actions[bot]" in lower_name
-        or "github-actions[bot]" in lower_email
+        "[bot]" in lower_name
+        or "[bot]" in lower_email
         or "[skip ci]" in lower_msg
         or lower_msg.startswith("chore: update profile")
     )
@@ -821,6 +821,323 @@ def update_readme_cache_bust(assets_to_hash: dict[str, str]) -> None:
         readme_path.write_text(updated, encoding="utf-8")
 
 
+def fetch_commit_hours(
+    username: str,
+    token: str | None,
+    profile_token: str | None,
+    snapshot_dir: Path | None,
+) -> tuple[list[int], int]:
+    ist = timezone(timedelta(hours=5, minutes=30))
+    hours = [0] * 24
+    total_samples = 0
+
+    def add_commit(iso_date: str | None, name: str, email: str, msg: str) -> None:
+        nonlocal total_samples
+        if not iso_date or is_automated_commit(name, email, msg):
+            return
+        low = (name + " " + email).lower()
+        if "sufail" not in low and "slx" not in low:
+            return
+        dt = datetime.fromisoformat(iso_date.replace("Z", "+00:00")).astimezone(ist)
+        hours[dt.hour] += 1
+        total_samples += 1
+
+    if snapshot_dir:
+        snap_file = snapshot_dir / "gh_repo_commits.json"
+        if snap_file.exists():
+            for c in json.loads(snap_file.read_text()):
+                add_commit(c.get("date"), c.get("name", ""), c.get("email", ""), c.get("msg", ""))
+        return hours, total_samples
+
+    gql_token = profile_token or token
+    if gql_token:
+        gql = """
+        query($login: String!) {
+          user(login: $login) {
+            repositories(first: 30, ownerAffiliations: [OWNER, COLLABORATOR], orderBy: {field: PUSHED_AT, direction: DESC}) {
+              nodes {
+                defaultBranchRef {
+                  target {
+                    ... on Commit {
+                      history(first: 60) {
+                        nodes {
+                          committedDate
+                          messageHeadline
+                          author {
+                            name
+                            email
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        """
+        try:
+            res = github_graphql(gql, {"login": username}, gql_token)
+            repos = res.get("data", {}).get("user", {}).get("repositories", {}).get("nodes", [])
+            for repo in repos:
+                ref = repo.get("defaultBranchRef") or {}
+                hist = (ref.get("target") or {}).get("history", {}).get("nodes", [])
+                for c in hist:
+                    author = c.get("author") or {}
+                    add_commit(
+                        c.get("committedDate"),
+                        author.get("name") or "",
+                        author.get("email") or "",
+                        c.get("messageHeadline") or "",
+                    )
+            if total_samples > 0:
+                return hours, total_samples
+        except Exception:
+            pass
+
+    try:
+        repos = github_api_get(f"/users/{username}/repos?sort=pushed&per_page=20", token)
+        if isinstance(repos, list):
+            for repo in repos:
+                full_name = repo.get("full_name", "")
+                if not full_name:
+                    continue
+                try:
+                    commits = github_api_get(f"/repos/{full_name}/commits?per_page=50", token)
+                    if isinstance(commits, list):
+                        for c in commits:
+                            cm = c.get("commit") or {}
+                            author = cm.get("author") or {}
+                            committer = cm.get("committer") or {}
+                            add_commit(
+                                author.get("date") or committer.get("date"),
+                                f"{author.get('name', '')} {committer.get('name', '')}",
+                                f"{author.get('email', '')} {committer.get('email', '')}",
+                                cm.get("message") or "",
+                            )
+                except Exception:
+                    continue
+    except Exception:
+        pass
+
+    return hours, total_samples
+
+
+def format_hour_12(hour24: int) -> str:
+    h = hour24 % 24
+    if h == 0:
+        return "12 AM"
+    if h < 12:
+        return f"{h} AM"
+    if h == 12:
+        return "12 PM"
+    return f"{h - 12} PM"
+
+
+def compute_archetype(
+    hours: list[int],
+    rolling_days: dict[str, int],
+    all_days: dict[str, int],
+    longest_streak: tuple[int, str, str],
+) -> dict[str, object]:
+    total_h = sum(hours)
+    night_pct = (sum(hours[21:24]) + sum(hours[0:4])) / total_h if total_h else 0.0
+    early_pct = sum(hours[5:11]) / total_h if total_h else 0.0
+
+    wd = [0] * 7
+    for d_str, cnt in rolling_days.items():
+        wd[date.fromisoformat(d_str).weekday()] += cnt
+    total_c = sum(wd)
+    weekend_pct = (wd[5] + wd[6]) / total_c if total_c else 0.0
+
+    wd_names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    best_wd = wd_names[max(range(7), key=lambda i: wd[i])] if total_c else "Mon"
+
+    active_days = sum(1 for c in rolling_days.values() if c > 0)
+    total_days = max(1, len(rolling_days))
+    active_pct = round(active_days * 100 / total_days)
+
+    all_time_total = sum(all_days.values()) if all_days else sum(rolling_days.values())
+    peak_source = all_days if all_days else rolling_days
+    peak_date_str, peak_count = max(peak_source.items(), key=lambda x: x[1]) if peak_source else ("", 0)
+    peak_date_fmt = date.fromisoformat(peak_date_str).strftime("%b %-d") if peak_date_str else ""
+
+    if night_pct >= 0.40:
+        title = "Night Owl"
+        subtitle = f"{round(night_pct * 100)}% commits after 9 PM"
+        icon = "owl"
+    elif early_pct >= 0.40:
+        title = "Early Bird"
+        subtitle = f"{round(early_pct * 100)}% morning commits"
+        icon = "sun"
+    elif weekend_pct >= 0.40:
+        title = "Weekend Sprinter"
+        subtitle = f"{round(weekend_pct * 100)}% weekend output"
+        icon = "bolt"
+    elif longest_streak[0] >= 21:
+        title = "Streak Runner"
+        subtitle = f"{longest_streak[0]}-day best · {best_wd} peak"
+        icon = "flame"
+    elif peak_count >= 20:
+        title = "Surge Shipper"
+        subtitle = f"{peak_count}-commit peak · {best_wd} peak"
+        icon = "bolt"
+    else:
+        title = "Steady Builder"
+        subtitle = f"{active_pct}% active days · {best_wd} peak"
+        icon = "code"
+
+    return {
+        "title": title,
+        "subtitle": subtitle,
+        "icon": icon,
+        "all_time": all_time_total,
+        "peak_count": peak_count,
+        "peak_date": peak_date_fmt,
+        "active_days": active_days,
+        "active_pct": active_pct,
+    }
+
+
+def archetype_icon(kind: str) -> str:
+    if kind == "owl":
+        return (
+            '<path d="M4 -8 A8.5 8.5 0 1 0 10 4 A6.8 6.8 0 1 1 4 -8 Z" fill="#76efc4"/>'
+            '<circle cx="-5" cy="-5" r="1.2" fill="#a5ffda"/>'
+        )
+    if kind == "sun":
+        return (
+            '<circle r="4.8" fill="#76efc4"/>'
+            '<path d="M0 -9.5 V-7.2 M0 7.2 V9.5 M-9.5 0 H-7.2 M7.2 0 H9.5 M-6.7 -6.7 L-5.1 -5.1 M5.1 5.1 L6.7 6.7 M-6.7 6.7 L-5.1 5.1 M5.1 -5.1 L6.7 -6.7" stroke="#a5ffda" stroke-width="1.6" stroke-linecap="round"/>'
+        )
+    if kind == "flame":
+        return (
+            '<path d="M1 -10 C4.5 -5 7 -2 7 2 A7 7 0 0 1 -7 2 C-7 -2 -4.5 -5 -2.5 -7.2 C-2 -4.5 -0.8 -3.5 0.2 -3.5 C-0.5 -6 0 -8.2 1 -10 Z" fill="#76efc4"/>'
+            '<path d="M0 -1 C2 1 3 2.5 3 4.2 A3 3 0 0 1 -3 4.2 C-3 2.5 -1.8 1 0 -1 Z" fill="#102c2a"/>'
+        )
+    if kind == "bolt":
+        return '<path d="M2 -10 L-7 1 H0 L-2 10 L7 -1 H0 Z" fill="#76efc4"/>'
+    return (
+        '<path d="M-3 -6 L-9 0 L-3 6 M3 -6 L9 0 L3 6 M1 -7 L-1 7" fill="none" stroke="#76efc4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+    )
+
+
+def render_rhythm_svg(
+    hours: list[int],
+    sample_count: int,
+    archetype: dict[str, object],
+) -> str:
+    x0, x1 = 52.0, 574.0
+    base_y, top_y = 152.0, 74.0
+    height = base_y - top_y
+    step_x = (x1 - x0) / 24.0
+
+    series = hours + [hours[0]]
+    max_val = max(series) if any(series) else 1
+    pts = [
+        (x0 + i * step_x, base_y - (val / max_val) * height if max_val > 0 else base_y)
+        for i, val in enumerate(series)
+    ]
+
+    # Smooth cubic Bezier path with clamped control points so wave stays within [top_y, base_y]
+    line_cmds = [f"M {pts[0][0]:.1f} {pts[0][1]:.1f}"]
+    for i in range(len(pts) - 1):
+        p0 = pts[i - 1] if i > 0 else pts[i]
+        p1 = pts[i]
+        p2 = pts[i + 1]
+        p3 = pts[i + 2] if i + 2 < len(pts) else pts[i + 1]
+        c1x = p1[0] + (p2[0] - p0[0]) / 6.0
+        c1y = min(base_y, max(top_y, p1[1] + (p2[1] - p0[1]) / 6.0))
+        c2x = p2[0] - (p3[0] - p1[0]) / 6.0
+        c2y = min(base_y, max(top_y, p2[1] - (p3[1] - p1[1]) / 6.0))
+        line_cmds.append(f"C {c1x:.1f} {c1y:.1f}, {c2x:.1f} {c2y:.1f}, {p2[0]:.1f} {p2[1]:.1f}")
+
+    line_d = " ".join(line_cmds)
+    area_d = f"{line_d} L {x1:.1f} {base_y:.1f} L {x0:.1f} {base_y:.1f} Z"
+
+    if any(hours):
+        best_start = max(range(24), key=lambda h: hours[h] + hours[(h + 1) % 24] + hours[(h + 2) % 24])
+        peak_window = f"Peak {format_hour_12(best_start)} – {format_hour_12(best_start + 3)} IST"
+        peak_h = max(range(24), key=lambda h: hours[h])
+        px, py = pts[peak_h]
+    else:
+        peak_window = "IST (UTC+5:30)"
+        px, py = x0, base_y
+
+    ticks = [(0, "12a"), (3, "3a"), (6, "6a"), (9, "9a"), (12, "12p"), (15, "3p"), (18, "6p"), (21, "9p"), (24, "12a")]
+
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 214" font-family="Arial, sans-serif">',
+        f"<title>{escape(USERNAME)} · coding rhythm &amp; archetype</title>",
+        '<defs><linearGradient id="waveFill" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0%" stop-color="#76efc4" stop-opacity="0.34"/>'
+        '<stop offset="100%" stop-color="#0b181c" stop-opacity="0.02"/>'
+        "</linearGradient></defs>",
+        "<style>@keyframes peakPulse{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.75;transform:scale(1.45)}}"
+        ".peak-ring{transform-box:fill-box;transform-origin:center;animation:peakPulse 2.8s ease-in-out infinite}"
+        "@media(prefers-reduced-motion:reduce){.peak-ring{animation:none;opacity:.4}}</style>",
+        '<rect width="960" height="214" fill="#070f12" rx="18"/>',
+        # Left panel: Coding Rhythm
+        '<rect x="28" y="20" width="570" height="174" rx="14" fill="#0b181c" stroke="#1a3a37"/>',
+        '<g transform="translate(48 36)">'
+        '<circle cx="5.5" cy="5.5" r="4.5" fill="none" stroke="#76efc4" stroke-width="1.5"/>'
+        '<path d="M5.5 3 V5.7 L7.5 6.8" fill="none" stroke="#a5ffda" stroke-width="1.4" stroke-linecap="round"/>'
+        '<text x="16" y="9.5" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#8fafab">CODING RHYTHM</text>'
+        "</g>",
+        f'<text x="578" y="45.5" text-anchor="end" font-size="13" font-weight="700" fill="#76efc4">{escape(peak_window)}</text>',
+        '<line x1="52" y1="74" x2="574" y2="74" stroke="#132b2f" stroke-dasharray="3 4"/>',
+        '<line x1="52" y1="113" x2="574" y2="113" stroke="#132b2f" stroke-dasharray="3 4"/>',
+        '<line x1="52" y1="152" x2="574" y2="152" stroke="#173438"/>',
+        f'<path d="{area_d}" fill="url(#waveFill)"/>',
+        f'<path d="{line_d}" fill="none" stroke="#76efc4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    ]
+
+    if any(hours):
+        parts.append(
+            f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{px:.1f}" y2="{base_y:.1f}" stroke="#249c83" stroke-dasharray="2 3"/>'
+            f'<circle class="peak-ring" cx="{px:.1f}" cy="{py:.1f}" r="6.5" fill="#76efc4"/>'
+            f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.5" fill="#a5ffda" stroke="#0b181c" stroke-width="1.4"/>'
+        )
+
+    for h_idx, label in ticks:
+        tx = x0 + h_idx * step_x
+        parts.append(
+            f'<text x="{tx:.1f}" y="174" text-anchor="middle" font-size="10.5" fill="#8fafab">{label}</text>'
+        )
+
+    # Right panel: Developer Archetype
+    a_title = str(archetype["title"])
+    a_sub = str(archetype["subtitle"])
+    a_icon = str(archetype["icon"])
+    all_time_val = f"{int(archetype['all_time']):,} contributions"
+    peak_val = f"{archetype['peak_count']} commits ({archetype['peak_date']})" if archetype["peak_date"] else f"{archetype['peak_count']} commits"
+    cons_val = f"{archetype['active_days']} active days ({archetype['active_pct']}%)"
+
+    parts.extend(
+        [
+            '<rect x="614" y="20" width="318" height="174" rx="14" fill="#0b181c" stroke="#1a3a37"/>',
+            '<text x="634" y="45.5" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#8fafab">DEVELOPER ARCHETYPE</text>',
+            '<g transform="translate(654 82)">'
+            '<rect x="-20" y="-20" width="40" height="40" rx="11" fill="#102c2a" stroke="#76efc4" stroke-width="1.2"/>'
+            f"{archetype_icon(a_icon)}"
+            "</g>",
+            f'<text x="686" y="79" font-size="21" font-weight="700" fill="#deeee9">{escape(a_title)}</text>',
+            f'<text x="686" y="99" font-size="12.5" fill="#76efc4">{escape(a_sub)}</text>',
+            '<line x1="634" y1="118" x2="912" y2="118" stroke="#132b2f"/>',
+            '<text x="634" y="138" font-size="12" fill="#8fafab">All-time</text>',
+            f'<text x="912" y="138" text-anchor="end" font-size="12.5" font-weight="700" fill="#76efc4">{escape(all_time_val)}</text>',
+            '<text x="634" y="158" font-size="12" fill="#8fafab">Peak day</text>',
+            f'<text x="912" y="158" text-anchor="end" font-size="12.5" font-weight="600" fill="#deeee9">{escape(peak_val)}</text>',
+            '<text x="634" y="178" font-size="12" fill="#8fafab">Consistency</text>',
+            f'<text x="912" y="178" text-anchor="end" font-size="12.5" font-weight="600" fill="#deeee9">{escape(cons_val)}</text>',
+            "</svg>",
+        ]
+    )
+
+    return "".join(parts)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Update GitHub profile SVG assets.")
     parser.add_argument("--include-stack", action="store_true", help="Regenerate assets/stack.svg too.")
@@ -859,18 +1176,25 @@ def main() -> None:
     ET.fromstring(activity_svg)
     (ASSETS_DIR / "activity.svg").write_text(activity_svg, encoding="utf-8")
 
+    hours, sample_count = fetch_commit_hours(USERNAME, token, profile_token, args.snapshot_dir)
+    archetype = compute_archetype(hours, rolling_days, all_days, longest_streak)
+    rhythm_svg = render_rhythm_svg(hours, sample_count, archetype)
+    ET.fromstring(rhythm_svg)
+    (ASSETS_DIR / "rhythm.svg").write_text(rhythm_svg, encoding="utf-8")
+
     update_readme_cache_bust(
         {
             "stack.svg": (ASSETS_DIR / "stack.svg").read_text(encoding="utf-8"),
             "achievements.svg": achievements_svg,
             "activity.svg": activity_svg,
+            "rhythm.svg": rhythm_svg,
         }
     )
 
     print(
         f"Updated SVGs: total={rolling_total}, longest={longest_streak}, "
         f"current={current_streak}, last_commit='{last_commit_text} · {last_commit_context}', "
-        f"achievements={len(achievements)}"
+        f"achievements={len(achievements)}, archetype='{archetype['title']}', samples={sample_count}"
     )
 
 
