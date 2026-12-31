@@ -42,7 +42,7 @@ A command-line tool that turns a source file into a Markdown guide. Give it Home
 ### GitHub activity
 
 <a href="https://github.com/sufail-ai?tab=overview">
-  <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/activity.svg?v=6e0090a9" width="100%" alt="GitHub activity by day, longest streak, current streak, and last commit.">
+  <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/activity.svg?v=a3d40f73" width="100%" alt="GitHub activity by day, longest streak, current streak, and last commit.">
 </a>
 
 ### Coding rhythm
