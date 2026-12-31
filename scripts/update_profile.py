@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -803,6 +804,23 @@ def load_data(snapshot_dir: Path | None) -> tuple[dict[str, int], dict[str, int]
     return rolling_days, all_days, rolling_total, achievements, now_utc
 
 
+def update_readme_cache_bust(assets_to_hash: dict[str, str]) -> None:
+    readme_path = ROOT_DIR / "README.md"
+    if not readme_path.exists():
+        return
+    content = readme_path.read_text(encoding="utf-8")
+    updated = content
+    for filename, svg_text in assets_to_hash.items():
+        digest = hashlib.sha256(svg_text.encode("utf-8")).hexdigest()[:8]
+        target_url = f"https://raw.githubusercontent.com/{PROFILE_REPO}/main/assets/{filename}?v={digest}"
+        pattern = re.compile(
+            rf'(?:\./assets/{re.escape(filename)}|https://raw\.githubusercontent\.com/{re.escape(PROFILE_REPO)}/main/assets/{re.escape(filename)})(?:\?v=[0-9a-f]+)?'
+        )
+        updated = pattern.sub(target_url, updated)
+    if updated != content:
+        readme_path.write_text(updated, encoding="utf-8")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Update GitHub profile SVG assets.")
     parser.add_argument("--include-stack", action="store_true", help="Regenerate assets/stack.svg too.")
@@ -840,6 +858,14 @@ def main() -> None:
     )
     ET.fromstring(activity_svg)
     (ASSETS_DIR / "activity.svg").write_text(activity_svg, encoding="utf-8")
+
+    update_readme_cache_bust(
+        {
+            "stack.svg": (ASSETS_DIR / "stack.svg").read_text(encoding="utf-8"),
+            "achievements.svg": achievements_svg,
+            "activity.svg": activity_svg,
+        }
+    )
 
     print(
         f"Updated SVGs: total={rolling_total}, longest={longest_streak}, "

@@ -31,16 +31,16 @@ A command-line tool that turns a source file into a Markdown guide. Give it Home
 
 ### My stack
 
-<img src="./assets/stack.svg" width="100%" alt="JavaScript, TypeScript, Python, Kotlin, Git, React, React Native, Flutter, Electron.js, Node.js, Express, MongoDB, PostgreSQL and Postgres.js">
+<img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/stack.svg?v=4ed14c93" width="100%" alt="JavaScript, TypeScript, Python, Kotlin, Git, React, React Native, Flutter, Electron.js, Node.js, Express, MongoDB, PostgreSQL and Postgres.js">
 
 ### Achievements
 
 <a href="https://github.com/sufail-ai?tab=achievements">
-  <img src="./assets/achievements.svg" width="100%" alt="GitHub Achievements: Pull Shark x3, YOLO, Pair Extraordinaire, and Quickdraw">
+  <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/achievements.svg?v=414d8a1b" width="100%" alt="GitHub Achievements: Pull Shark x3, YOLO, Pair Extraordinaire, and Quickdraw">
 </a>
 
 ### GitHub activity
 
 <a href="https://github.com/sufail-ai?tab=overview">
-  <img src="./assets/activity.svg" width="100%" alt="GitHub activity by day, longest streak, current streak, and last commit.">
+  <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/activity.svg?v=d227c8b7" width="100%" alt="GitHub activity by day, longest streak, current streak, and last commit.">
 </a>
