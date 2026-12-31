@@ -22,3 +22,4 @@ A command-line tool that turns a source file into a Markdown guide. Give it Home
 <a href="https://github.com/sufail-ai?tab=overview&amp;from=2026-12-01&amp;to=2026-12-31">
   <img src="./assets/activity.svg" width="100%" alt="2026 GitHub activity by day. Brighter dots indicate more contributions.">
 </a>
+grow
