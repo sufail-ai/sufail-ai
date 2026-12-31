@@ -1013,8 +1013,12 @@ def archetype_icon(kind: str) -> str:
         )
     if kind == "flame":
         return (
+            '<circle class="flame-glow" cy="1" r="12" fill="#76efc4"/>'
+            '<g class="flame-outer">'
             '<path d="M1 -10 C4.5 -5 7 -2 7 2 A7 7 0 0 1 -7 2 C-7 -2 -4.5 -5 -2.5 -7.2 C-2 -4.5 -0.8 -3.5 0.2 -3.5 C-0.5 -6 0 -8.2 1 -10 Z" fill="#76efc4"/>'
-            '<path d="M0 -1 C2 1 3 2.5 3 4.2 A3 3 0 0 1 -3 4.2 C-3 2.5 -1.8 1 0 -1 Z" fill="#102c2a"/>'
+            '<path class="flame-core" d="M0 -1 C2 1 3 2.5 3 4.2 A3 3 0 0 1 -3 4.2 C-3 2.5 -1.8 1 0 -1 Z" fill="#102c2a"/>'
+            "</g>"
+            '<circle class="flame-spark" cx="1.8" cy="-8.5" r="1.2" fill="#a5ffda"/>'
         )
     if kind == "bolt":
         return '<path d="M2 -10 L-7 1 H0 L-2 10 L7 -1 H0 Z" fill="#76efc4"/>'
@@ -1075,8 +1079,16 @@ def render_rhythm_svg(
         '<stop offset="100%" stop-color="#0b181c" stop-opacity="0.02"/>'
         "</linearGradient></defs>",
         "<style>@keyframes peakPulse{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.75;transform:scale(1.45)}}"
+        "@keyframes flameDance{0%,100%{transform:scale(1,1) skewX(0deg)}25%{transform:scale(.95,1.08) skewX(-3deg)}55%{transform:scale(1.04,.96) skewX(2.5deg)}80%{transform:scale(.98,1.05) skewX(-1.5deg)}}"
+        "@keyframes flameCore{0%,100%{transform:scale(1,1)}50%{transform:scale(.88,1.15)}}"
+        "@keyframes flameGlow{0%,100%{opacity:.10;transform:scale(.95)}50%{opacity:.24;transform:scale(1.12)}}"
+        "@keyframes sparkRise{0%{opacity:0;transform:translate(0,1px) scale(.7)}30%{opacity:.95}100%{opacity:0;transform:translate(-1.5px,-5px) scale(.3)}}"
         ".peak-ring{transform-box:fill-box;transform-origin:center;animation:peakPulse 2.8s ease-in-out infinite}"
-        "@media(prefers-reduced-motion:reduce){.peak-ring{animation:none;opacity:.4}}</style>",
+        ".flame-outer{transform-box:fill-box;transform-origin:50% 95%;animation:flameDance 1.8s ease-in-out infinite}"
+        ".flame-core{transform-box:fill-box;transform-origin:50% 90%;animation:flameCore 1.2s ease-in-out infinite}"
+        ".flame-glow{transform-box:fill-box;transform-origin:center;animation:flameGlow 1.8s ease-in-out infinite}"
+        ".flame-spark{transform-box:fill-box;transform-origin:center;animation:sparkRise 1.6s ease-out infinite}"
+        "@media(prefers-reduced-motion:reduce){.peak-ring,.flame-outer,.flame-core,.flame-glow,.flame-spark{animation:none}.peak-ring{opacity:.4}.flame-glow{opacity:.14}.flame-spark{opacity:0}}</style>",
         '<rect width="960" height="214" fill="#070f12" rx="18"/>',
         # Left panel: Coding Rhythm
         '<rect x="28" y="20" width="570" height="174" rx="14" fill="#0b181c" stroke="#1a3a37"/>',

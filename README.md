@@ -47,4 +47,4 @@ A command-line tool that turns a source file into a Markdown guide. Give it Home
 
 ### Coding rhythm
 
-<img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/rhythm.svg?v=05d6a09a" width="100%" alt="24-hour coding rhythm waveform and dynamic developer archetype.">
+<img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/rhythm.svg?v=fb69e552" width="100%" alt="24-hour coding rhythm waveform and dynamic developer archetype.">
