@@ -17,8 +17,8 @@ I'm Sufail, a software engineer from Kerala, India. I build web, mobile, and des
 **Rent Sort · React Native Expo**  
 A rental app that tracks what’s booked, what’s out and what’s due back. It handles vehicles, jewellery and bridal wear, with mileage tracking for cars and bikes.
 
-**WebARC Explain · TypeScript Node.js**  
-A command-line tool that turns a source file into a Markdown guide. Give it Home.jsx and it writes Home.md with the file’s imports, exports and component structure.
+**SoftMind Explain · TypeScript Node.js**  
+A Software company.
 
 <details>
 <summary><strong>Explore my public code</strong></summary>
