@@ -660,10 +660,11 @@ def render_activity_svg(
                 month_labels.append((lx, chosen_dt.strftime("%b")))
                 last_label_x = lx
 
-    if start_dt.year == end_dt.year:
-        range_label = f"{start_dt.strftime('%b').upper()} — {end_dt.strftime('%b %Y').upper()}"
+    visible_start_dt = date.fromisoformat(min(d for d, _, _ in weeks_map[0]))
+    if visible_start_dt.year == end_dt.year:
+        range_label = f"{visible_start_dt.strftime('%b').upper()} — {end_dt.strftime('%b %Y').upper()}"
     else:
-        range_label = f"{start_dt.strftime('%b %Y').upper()} — {end_dt.strftime('%b %Y').upper()}"
+        range_label = f"{visible_start_dt.strftime('%b %Y').upper()} — {end_dt.strftime('%b %Y').upper()}"
 
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 308" font-family="Arial, sans-serif">',

@@ -2,7 +2,7 @@ name: Update Profile Activity
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7,23,39,53 * * * *"
   workflow_dispatch:
   push:
     branches:
