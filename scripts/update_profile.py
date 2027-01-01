@@ -10,9 +10,11 @@ import json
 import os
 import re
 import subprocess
+import threading
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -40,6 +42,10 @@ FALLBACK_ACHIEVEMENTS = [
     {"slug": "pair-extraordinaire", "title": "Pair Extraordinaire", "tier": ""},
     {"slug": "quickdraw", "title": "Quickdraw", "tier": ""},
 ]
+
+_PAST_YEAR_CACHE: dict[int, dict[str, int]] = {}
+_PAST_YEAR_LOCK = threading.Lock()
+_ATOM_NS = {"atom": "http://www.w3.org/2005/Atom"}
 
 
 def http_get(url: str, headers: dict[str, str] | None = None, timeout: int = 20) -> str:
@@ -194,14 +200,48 @@ def compute_streaks(all_days: dict[str, int], today: date) -> tuple[tuple[int, s
 
 def is_automated_commit(author_name: str, author_email: str, message: str) -> bool:
     lower_msg = message.lower()
-    lower_name = author_name.lower()
-    lower_email = author_email.lower()
+    lower_name = author_name.strip().lower()
+    lower_email = author_email.strip().lower()
     return (
-        "[bot]" in lower_name
+        lower_name == "github-actions"
+        or "[bot]" in lower_name
         or "[bot]" in lower_email
         or "[skip ci]" in lower_msg
         or lower_msg.startswith("chore: update profile")
     )
+
+
+def fetch_public_repo_names(username: str, limit: int = 12) -> list[str]:
+    try:
+        raw = http_get(f"https://github.com/{username}?tab=repositories", timeout=10)
+        repos = re.findall(rf'href="/{re.escape(username)}/([^"/]+)"[^>]*itemprop="name codeRepository"', raw)
+        seen: list[str] = []
+        for name in repos:
+            if name not in seen:
+                seen.append(name)
+            if len(seen) >= limit:
+                break
+        return seen
+    except Exception:
+        return []
+
+
+def fetch_atom_commits(repo_full_name: str) -> list[dict[str, str]]:
+    try:
+        raw = http_get(f"https://github.com/{repo_full_name}/commits.atom", timeout=10)
+        root = ET.fromstring(raw)
+        out: list[dict[str, str]] = []
+        for entry in root.findall("atom:entry", _ATOM_NS):
+            updated = (entry.findtext("atom:updated", "", _ATOM_NS) or "").strip()
+            title = (entry.findtext("atom:title", "", _ATOM_NS) or "").strip()
+            author_el = entry.find("atom:author", _ATOM_NS)
+            name = (author_el.findtext("atom:name", "", _ATOM_NS) if author_el is not None else "") or ""
+            uri = (author_el.findtext("atom:uri", "", _ATOM_NS) if author_el is not None else "") or ""
+            if updated:
+                out.append({"date": updated, "name": name.strip(), "email": uri.strip(), "msg": title})
+        return out
+    except Exception:
+        return []
 
 
 def get_local_latest_human_commit() -> tuple[datetime, str] | None:
@@ -290,9 +330,11 @@ def fetch_latest_commit(
         except Exception:
             pass
     elif snapshot_dir is None:
+        api_ok = False
         try:
             repos = github_api_get(f"/users/{username}/repos?sort=pushed&per_page=10", token)
             if isinstance(repos, list):
+                api_ok = True
                 for repo in repos[:6]:
                     full_name = repo.get("full_name", "")
                     short_name = repo.get("name", "")
@@ -321,6 +363,20 @@ def fetch_latest_commit(
                         continue
         except Exception:
             pass
+
+        if not api_ok or not candidates:
+            repo_names = fetch_public_repo_names(username, limit=5) or [username]
+            with ThreadPoolExecutor(max_workers=5) as pool:
+                for repo_name, atom_entries in zip(
+                    repo_names,
+                    pool.map(lambda r: fetch_atom_commits(f"{username}/{r}"), repo_names),
+                ):
+                    for entry in atom_entries:
+                        if is_automated_commit(entry["name"], entry["email"], entry["msg"]):
+                            continue
+                        dt = datetime.fromisoformat(entry["date"].replace("Z", "+00:00"))
+                        candidates.append((dt, repo_name))
+                        break
 
         try:
             events = github_api_get(f"/users/{username}/events/public?per_page=20", token)
@@ -764,43 +820,57 @@ def load_data(snapshot_dir: Path | None) -> tuple[dict[str, int], dict[str, int]
         return rolling_days, all_days, rolling_total, achievements, now_utc
 
     start_year = 2024
-    try:
-        user_info = github_api_get(f"/users/{USERNAME}", token)
-        if isinstance(user_info, dict) and user_info.get("created_at"):
-            start_year = int(user_info["created_at"][:4])
-    except Exception:
-        pass
-
     xhr_headers = {"X-Requested-With": "XMLHttpRequest"}
-    rolling_html = http_get(
-        f"https://github.com/users/{USERNAME}/contributions",
-        headers=xhr_headers,
-    )
-    rolling_days, rolling_total = parse_contributions_html(rolling_html)
 
-    all_days: dict[str, int] = {}
-    for year in range(start_year, ist_today.year + 1):
+    def fetch_rolling() -> tuple[dict[str, int], int | None]:
+        raw = http_get(f"https://github.com/users/{USERNAME}/contributions", headers=xhr_headers)
+        return parse_contributions_html(raw)
+
+    def fetch_year(year: int) -> tuple[int, dict[str, int]]:
+        can_cache = year < ist_today.year - 1 or (year < ist_today.year and (ist_today.month > 1 or ist_today.day > 2))
+        if can_cache:
+            with _PAST_YEAR_LOCK:
+                cached = _PAST_YEAR_CACHE.get(year)
+                if cached is not None:
+                    return year, dict(cached)
         try:
             y_html = http_get(
                 f"https://github.com/users/{USERNAME}/contributions?from={year}-01-01&to={year}-12-31",
                 headers=xhr_headers,
             )
             y_days, _ = parse_contributions_html(y_html)
-            all_days.update(y_days)
+            if can_cache and y_days:
+                with _PAST_YEAR_LOCK:
+                    _PAST_YEAR_CACHE[year] = dict(y_days)
+            return year, y_days
         except urllib.error.URLError:
-            continue
+            return year, {}
+
+    def fetch_ach() -> list[dict[str, str]]:
+        try:
+            ach_html = http_get(f"https://github.com/{USERNAME}?tab=achievements")
+            parsed_ach = parse_achievements_html(ach_html)
+            if parsed_ach:
+                return parsed_ach
+        except Exception:
+            pass
+        return FALLBACK_ACHIEVEMENTS
+
+    years = list(range(start_year, ist_today.year + 1))
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        fut_rolling = pool.submit(fetch_rolling)
+        fut_ach = pool.submit(fetch_ach)
+        fut_years = [pool.submit(fetch_year, y) for y in years]
+
+        rolling_days, rolling_total = fut_rolling.result()
+        achievements = fut_ach.result()
+        all_days: dict[str, int] = {}
+        for fy in fut_years:
+            _, y_days = fy.result()
+            all_days.update(y_days)
 
     if not all_days:
         all_days = dict(rolling_days)
-
-    achievements = FALLBACK_ACHIEVEMENTS
-    try:
-        ach_html = http_get(f"https://github.com/{USERNAME}?tab=achievements")
-        parsed_ach = parse_achievements_html(ach_html)
-        if parsed_ach:
-            achievements = parsed_ach
-    except Exception:
-        pass
 
     return rolling_days, all_days, rolling_total, achievements, now_utc
 
@@ -900,27 +970,36 @@ def fetch_commit_hours(
     try:
         repos = github_api_get(f"/users/{username}/repos?sort=pushed&per_page=20", token)
         if isinstance(repos, list):
-            for repo in repos:
-                full_name = repo.get("full_name", "")
-                if not full_name:
-                    continue
+            full_names = [r.get("full_name", "") for r in repos if r.get("full_name")]
+
+            def fetch_repo_commits(full_name: str) -> list[dict]:
                 try:
-                    commits = github_api_get(f"/repos/{full_name}/commits?per_page=50", token)
-                    if isinstance(commits, list):
-                        for c in commits:
-                            cm = c.get("commit") or {}
-                            author = cm.get("author") or {}
-                            committer = cm.get("committer") or {}
-                            add_commit(
-                                author.get("date") or committer.get("date"),
-                                f"{author.get('name', '')} {committer.get('name', '')}",
-                                f"{author.get('email', '')} {committer.get('email', '')}",
-                                cm.get("message") or "",
-                            )
+                    data = github_api_get(f"/repos/{full_name}/commits?per_page=50", token)
+                    return data if isinstance(data, list) else []
                 except Exception:
-                    continue
+                    return []
+
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                for commits in pool.map(fetch_repo_commits, full_names):
+                    for c in commits:
+                        cm = c.get("commit") or {}
+                        author = cm.get("author") or {}
+                        committer = cm.get("committer") or {}
+                        add_commit(
+                            author.get("date") or committer.get("date"),
+                            f"{author.get('name', '')} {committer.get('name', '')}",
+                            f"{author.get('email', '')} {committer.get('email', '')}",
+                            cm.get("message") or "",
+                        )
     except Exception:
         pass
+
+    if total_samples == 0:
+        repo_names = fetch_public_repo_names(username, limit=15) or [username]
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            for entries in pool.map(lambda r: fetch_atom_commits(f"{username}/{r}"), repo_names):
+                for entry in entries:
+                    add_commit(entry["date"], entry["name"], entry["email"], entry["msg"])
 
     return hours, total_samples
 
@@ -1151,32 +1230,24 @@ def render_rhythm_svg(
     return "".join(parts)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Update GitHub profile SVG assets.")
-    parser.add_argument("--include-stack", action="store_true", help="Regenerate assets/stack.svg too.")
-    parser.add_argument("--snapshot-dir", type=Path, default=None, help="Optional directory with cached gh_* HTML/JSON files.")
-    args = parser.parse_args()
-
-    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-
-    if args.include_stack:
-        stack_svg = render_stack_svg()
-        ET.fromstring(stack_svg)
-        (ASSETS_DIR / "stack.svg").write_text(stack_svg, encoding="utf-8")
-
-    rolling_days, all_days, rolling_total, achievements, now_utc = load_data(args.snapshot_dir)
+def generate_cards(snapshot_dir: Path | None = None, include_stack: bool = False) -> dict[str, object]:
+    rolling_days, all_days, rolling_total, achievements, now_utc = load_data(snapshot_dir)
     ist_today = now_utc.astimezone(timezone(timedelta(hours=5, minutes=30))).date()
     longest_streak, current_streak = compute_streaks(all_days, ist_today)
 
     token = os.environ.get("GITHUB_TOKEN") or None
     profile_token = os.environ.get("PROFILE_TOKEN") or None
-    last_commit_text, last_commit_context = fetch_latest_commit(
-        USERNAME, all_days, now_utc, token, profile_token, args.snapshot_dir
-    )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        fut_latest = pool.submit(
+            fetch_latest_commit, USERNAME, all_days, now_utc, token, profile_token, snapshot_dir
+        )
+        fut_hours = pool.submit(fetch_commit_hours, USERNAME, token, profile_token, snapshot_dir)
+        last_commit_text, last_commit_context = fut_latest.result()
+        hours, sample_count = fut_hours.result()
 
     achievements_svg = render_achievements_svg(achievements)
     ET.fromstring(achievements_svg)
-    (ASSETS_DIR / "achievements.svg").write_text(achievements_svg, encoding="utf-8")
 
     activity_svg = render_activity_svg(
         rolling_days=rolling_days,
@@ -1187,27 +1258,64 @@ def main() -> None:
         last_commit_context=last_commit_context,
     )
     ET.fromstring(activity_svg)
-    (ASSETS_DIR / "activity.svg").write_text(activity_svg, encoding="utf-8")
 
-    hours, sample_count = fetch_commit_hours(USERNAME, token, profile_token, args.snapshot_dir)
     archetype = compute_archetype(hours, rolling_days, all_days, longest_streak)
     rhythm_svg = render_rhythm_svg(hours, sample_count, archetype)
     ET.fromstring(rhythm_svg)
-    (ASSETS_DIR / "rhythm.svg").write_text(rhythm_svg, encoding="utf-8")
 
+    svgs: dict[str, str] = {
+        "achievements": achievements_svg,
+        "activity": activity_svg,
+        "rhythm": rhythm_svg,
+    }
+    if include_stack:
+        stack_svg = render_stack_svg()
+        ET.fromstring(stack_svg)
+        svgs["stack"] = stack_svg
+
+    return {
+        "svgs": svgs,
+        "meta": {
+            "total": rolling_total,
+            "longest_streak": longest_streak,
+            "current_streak": current_streak,
+            "last_commit": f"{last_commit_text} · {last_commit_context}",
+            "achievements": len(achievements),
+            "archetype": archetype["title"],
+            "samples": sample_count,
+            "generated_at": now_utc.isoformat(),
+        },
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Update GitHub profile SVG assets.")
+    parser.add_argument("--include-stack", action="store_true", help="Regenerate assets/stack.svg too.")
+    parser.add_argument("--snapshot-dir", type=Path, default=None, help="Optional directory with cached gh_* HTML/JSON files.")
+    args = parser.parse_args()
+
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    result = generate_cards(snapshot_dir=args.snapshot_dir, include_stack=args.include_stack)
+    svgs: dict[str, str] = result["svgs"]  # type: ignore[assignment]
+    meta: dict[str, object] = result["meta"]  # type: ignore[assignment]
+
+    for key, svg_text in svgs.items():
+        (ASSETS_DIR / f"{key}.svg").write_text(svg_text, encoding="utf-8")
+
+    stack_svg = svgs.get("stack") or (ASSETS_DIR / "stack.svg").read_text(encoding="utf-8")
     update_readme_cache_bust(
         {
-            "stack.svg": (ASSETS_DIR / "stack.svg").read_text(encoding="utf-8"),
-            "achievements.svg": achievements_svg,
-            "activity.svg": activity_svg,
-            "rhythm.svg": rhythm_svg,
+            "stack.svg": stack_svg,
+            "achievements.svg": svgs["achievements"],
+            "activity.svg": svgs["activity"],
+            "rhythm.svg": svgs["rhythm"],
         }
     )
 
     print(
-        f"Updated SVGs: total={rolling_total}, longest={longest_streak}, "
-        f"current={current_streak}, last_commit='{last_commit_text} · {last_commit_context}', "
-        f"achievements={len(achievements)}, archetype='{archetype['title']}', samples={sample_count}"
+        f"Updated SVGs: total={meta['total']}, longest={meta['longest_streak']}, "
+        f"current={meta['current_streak']}, last_commit='{meta['last_commit']}', "
+        f"achievements={meta['achievements']}, archetype='{meta['archetype']}', samples={meta['samples']}"
     )
 
 

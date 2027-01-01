@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/**/*.py": {
+      "excludeFiles": "{assets/particle-*,backup.md,.github/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/api/card?type=health" },
+    { "source": "/activity.svg", "destination": "/api/card?type=activity" },
+    { "source": "/rhythm.svg", "destination": "/api/card?type=rhythm" },
+    { "source": "/achievements.svg", "destination": "/api/card?type=achievements" },
+    { "source": "/stack.svg", "destination": "/api/card?type=stack" },
+    { "source": "/health", "destination": "/api/card?type=health" }
+  ]
+}
