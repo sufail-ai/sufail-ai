@@ -21,7 +21,7 @@ except ModuleNotFoundError:
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CACHE_TTL_SECONDS = 60.0
-VALID_CARDS = {"activity", "rhythm", "achievements", "stack"}
+VALID_CARDS = {"activity", "rhythm", "achievements", "stack", "languages"}
 
 _CACHE_LOCK = threading.Lock()
 _CACHE_TS: float = 0.0

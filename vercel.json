@@ -10,6 +10,7 @@
     { "source": "/activity.svg", "destination": "/api/card?type=activity" },
     { "source": "/rhythm.svg", "destination": "/api/card?type=rhythm" },
     { "source": "/achievements.svg", "destination": "/api/card?type=achievements" },
+    { "source": "/languages.svg", "destination": "/api/card?type=languages" },
     { "source": "/stack.svg", "destination": "/api/card?type=stack" },
     { "source": "/health", "destination": "/api/card?type=health" }
   ]

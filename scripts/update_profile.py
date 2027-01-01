@@ -1230,6 +1230,186 @@ def render_rhythm_svg(
     return "".join(parts)
 
 
+def fetch_languages(
+    username: str,
+    token: str | None,
+    profile_token: str | None,
+    snapshot_dir: Path | None,
+) -> tuple[list[tuple[str, int]], int, bool]:
+    totals: dict[str, int] = {}
+    repo_count = 0
+    includes_private = False
+
+    if snapshot_dir:
+        snap_file = snapshot_dir / "gh_langs.json"
+        if snap_file.exists():
+            payload = json.loads(snap_file.read_text())
+            raw_totals = payload.get("totals") or {}
+            totals = {str(k): int(v) for k, v in raw_totals.items() if int(v) > 0}
+            repo_count = len(payload.get("per_repo") or {})
+        sorted_langs = sorted(totals.items(), key=lambda x: (-x[1], x[0]))
+        return sorted_langs, repo_count, False
+
+    gql_token = profile_token or token
+    if gql_token:
+        gql = """
+        query($login: String!) {
+          user(login: $login) {
+            repositories(first: 100, isFork: false, ownerAffiliations: [OWNER]) {
+              nodes {
+                isPrivate
+                languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
+                  edges {
+                    size
+                    node {
+                      name
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        """
+        try:
+            res = github_graphql(gql, {"login": username}, gql_token)
+            nodes = res.get("data", {}).get("user", {}).get("repositories", {}).get("nodes", [])
+            for repo in nodes:
+                repo_count += 1
+                if repo.get("isPrivate"):
+                    includes_private = True
+                for edge in (repo.get("languages") or {}).get("edges") or []:
+                    size = int(edge.get("size") or 0)
+                    name = (edge.get("node") or {}).get("name") or ""
+                    if size > 0 and name:
+                        totals[name] = totals.get(name, 0) + size
+            if totals:
+                return sorted(totals.items(), key=lambda x: (-x[1], x[0])), repo_count, includes_private
+        except Exception:
+            totals.clear()
+            repo_count = 0
+
+    try:
+        repos = github_api_get(f"/users/{username}/repos?per_page=100", token)
+        if isinstance(repos, list):
+            own_repos = [r for r in repos if not r.get("fork")]
+            repo_count = len(own_repos)
+
+            def get_repo_langs(repo: dict) -> dict[str, int]:
+                url = repo.get("languages_url")
+                if not url:
+                    return {}
+                try:
+                    data = github_api_get(url, token)
+                    return {str(k): int(v) for k, v in data.items()} if isinstance(data, dict) else {}
+                except Exception:
+                    return {}
+
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                for langs in pool.map(get_repo_langs, own_repos):
+                    for k, v in langs.items():
+                        if v > 0:
+                            totals[k] = totals.get(k, 0) + v
+    except Exception:
+        pass
+
+    if not totals:
+        try:
+            raw = http_get(f"https://github.com/{username}?tab=repositories", timeout=10)
+            lang_matches = re.findall(r'itemprop="programmingLanguage">([^<]+)<', raw)
+            for lang in lang_matches:
+                name = html.unescape(lang).strip()
+                if name:
+                    totals[name] = totals.get(name, 0) + 1
+            repo_count = max(repo_count, len(fetch_public_repo_names(username, limit=30)))
+        except Exception:
+            pass
+
+    return sorted(totals.items(), key=lambda x: (-x[1], x[0])), repo_count, includes_private
+
+
+def render_languages_svg(
+    langs: list[tuple[str, int]],
+    repo_count: int,
+    includes_private: bool,
+) -> str:
+    palette = ["#76efc4", "#4cd9ae", "#249c83", "#56c2d6", "#a5ffda", "#2b6b68"]
+    total_bytes = sum(v for _, v in langs)
+
+    display_langs: list[tuple[str, int]] = []
+    if len(langs) <= 6:
+        display_langs = list(langs)
+    else:
+        display_langs = list(langs[:5])
+        other_bytes = sum(v for _, v in langs[5:])
+        if other_bytes > 0:
+            display_langs.append(("Other", other_bytes))
+
+    rows = 1 if len(display_langs) <= 3 else 2
+    card_h = 148 if rows == 1 else 176
+    inner_h = card_h - 40
+
+    if total_bytes > 0:
+        lang_word = "language" if len(langs) == 1 else "languages"
+        scope = "public &amp; private" if includes_private else (f"{repo_count} repos" if repo_count else "public repos")
+        right_label = f"{len(langs)} {lang_word} · {scope}"
+    else:
+        right_label = "No language data"
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {card_h}" font-family="Arial, sans-serif">',
+        f"<title>{escape(USERNAME)} · top languages</title>",
+        '<defs><clipPath id="langBarClip"><rect x="48" y="62" width="864" height="14" rx="7"/></clipPath></defs>',
+        f'<rect width="960" height="{card_h}" fill="#070f12" rx="18"/>',
+        f'<rect x="28" y="20" width="904" height="{inner_h}" rx="14" fill="#0b181c" stroke="#1a3a37"/>',
+        '<g transform="translate(48 36)">'
+        '<path d="M4.5 2 L1 5.5 L4.5 9 M9.5 2 L13 5.5 L9.5 9 M7.8 1.5 L6.2 9.5" fill="none" stroke="#76efc4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<text x="19" y="9.5" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#8fafab">TOP LANGUAGES</text>'
+        "</g>",
+        f'<text x="912" y="45.5" text-anchor="end" font-size="13" font-weight="700" fill="#76efc4">{right_label}</text>',
+        '<rect x="48" y="62" width="864" height="14" rx="7" fill="#132b2f"/>',
+    ]
+
+    if total_bytes > 0 and display_langs:
+        parts.append('<g clip-path="url(#langBarClip)">')
+        cur_x = 48.0
+        for idx, (name, val) in enumerate(display_langs):
+            if idx == len(display_langs) - 1:
+                seg_w = max(0.0, 912.0 - cur_x)
+            else:
+                seg_w = max(4.0, (val / total_bytes) * 864.0)
+                if cur_x + seg_w > 912.0:
+                    seg_w = max(0.0, 912.0 - cur_x)
+            color = palette[idx % len(palette)]
+            pct = (val / total_bytes) * 100.0
+            parts.append(
+                f'<rect x="{cur_x:.2f}" y="62" width="{seg_w:.2f}" height="14" fill="{color}">'
+                f"<title>{escape(name)} · {pct:.1f}%</title></rect>"
+            )
+            if idx > 0 and cur_x < 912.0:
+                parts.append(f'<rect x="{cur_x - 1:.2f}" y="62" width="2" height="14" fill="#0b181c"/>')
+            cur_x += seg_w
+        parts.append('<rect x="48" y="62" width="864" height="3" fill="#ffffff" opacity="0.10"/>')
+        parts.append("</g>")
+
+        for idx, (name, val) in enumerate(display_langs):
+            col = idx % 3
+            row = idx // 3
+            col_x = 48 + col * 296
+            row_y = 104 + row * 28
+            color = palette[idx % len(palette)]
+            pct = (val / total_bytes) * 100.0
+            pct_fill = "#76efc4" if idx == 0 else "#91b8b4"
+            parts.append(
+                f'<circle cx="{col_x + 5}" cy="{row_y - 4.5}" r="4.5" fill="{color}"/>'
+                f'<text x="{col_x + 17}" y="{row_y}" font-size="13.5" font-weight="600" fill="#deeee9">{escape(name)}</text>'
+                f'<text x="{col_x + 272}" y="{row_y}" text-anchor="end" font-size="13" font-weight="600" fill="{pct_fill}">{pct:.1f}%</text>'
+            )
+
+    parts.append("</svg>")
+    return "".join(parts)
+
+
 def generate_cards(snapshot_dir: Path | None = None, include_stack: bool = False) -> dict[str, object]:
     rolling_days, all_days, rolling_total, achievements, now_utc = load_data(snapshot_dir)
     ist_today = now_utc.astimezone(timezone(timedelta(hours=5, minutes=30))).date()
@@ -1238,13 +1418,15 @@ def generate_cards(snapshot_dir: Path | None = None, include_stack: bool = False
     token = os.environ.get("GITHUB_TOKEN") or None
     profile_token = os.environ.get("PROFILE_TOKEN") or None
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
         fut_latest = pool.submit(
             fetch_latest_commit, USERNAME, all_days, now_utc, token, profile_token, snapshot_dir
         )
         fut_hours = pool.submit(fetch_commit_hours, USERNAME, token, profile_token, snapshot_dir)
+        fut_langs = pool.submit(fetch_languages, USERNAME, token, profile_token, snapshot_dir)
         last_commit_text, last_commit_context = fut_latest.result()
         hours, sample_count = fut_hours.result()
+        langs, repo_count, includes_private = fut_langs.result()
 
     achievements_svg = render_achievements_svg(achievements)
     ET.fromstring(achievements_svg)
@@ -1263,10 +1445,14 @@ def generate_cards(snapshot_dir: Path | None = None, include_stack: bool = False
     rhythm_svg = render_rhythm_svg(hours, sample_count, archetype)
     ET.fromstring(rhythm_svg)
 
+    languages_svg = render_languages_svg(langs, repo_count, includes_private)
+    ET.fromstring(languages_svg)
+
     svgs: dict[str, str] = {
         "achievements": achievements_svg,
         "activity": activity_svg,
         "rhythm": rhythm_svg,
+        "languages": languages_svg,
     }
     if include_stack:
         stack_svg = render_stack_svg()
@@ -1283,6 +1469,7 @@ def generate_cards(snapshot_dir: Path | None = None, include_stack: bool = False
             "achievements": len(achievements),
             "archetype": archetype["title"],
             "samples": sample_count,
+            "languages": len(langs),
             "generated_at": now_utc.isoformat(),
         },
     }
@@ -1306,6 +1493,7 @@ def main() -> None:
     update_readme_cache_bust(
         {
             "stack.svg": stack_svg,
+            "languages.svg": svgs["languages"],
             "achievements.svg": svgs["achievements"],
             "activity.svg": svgs["activity"],
             "rhythm.svg": svgs["rhythm"],
@@ -1315,7 +1503,8 @@ def main() -> None:
     print(
         f"Updated SVGs: total={meta['total']}, longest={meta['longest_streak']}, "
         f"current={meta['current_streak']}, last_commit='{meta['last_commit']}', "
-        f"achievements={meta['achievements']}, archetype='{meta['archetype']}', samples={meta['samples']}"
+        f"achievements={meta['achievements']}, archetype='{meta['archetype']}', "
+        f"samples={meta['samples']}, languages={meta['languages']}"
     )
 
 

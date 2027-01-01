@@ -33,6 +33,10 @@ A Software company.
 
 <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/stack.svg?v=4ed14c93" width="100%" alt="JavaScript, TypeScript, Python, Kotlin, Git, React, React Native, Flutter, Electron.js, Node.js, Express, MongoDB, PostgreSQL and Postgres.js">
 
+### Top languages
+
+<img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/languages.svg?v=d0fae2ca" width="100%" alt="Top programming languages across repositories by codebase share.">
+
 ### Achievements
 
 <a href="https://github.com/sufail-ai?tab=achievements">
