@@ -46,9 +46,9 @@ A Software company.
 ### GitHub activity
 
 <a href="https://github.com/sufail-ai?tab=overview">
-  <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/activity.svg?v=86c8bfad" width="100%" alt="GitHub activity by day, longest streak, current streak, and last commit.">
+  <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/activity.svg?v=0d5b496c" width="100%" alt="GitHub activity by day, longest streak, current streak, and last commit.">
 </a>
 
 ### Coding rhythm
 
-<img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/rhythm.svg?v=9f1a4921" width="100%" alt="24-hour coding rhythm waveform and dynamic developer archetype.">
+<img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/rhythm.svg?v=f59f62f6" width="100%" alt="24-hour coding rhythm waveform and dynamic developer archetype.">
