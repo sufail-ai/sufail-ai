@@ -6,7 +6,7 @@
 <p align="center">
   <a href="https://sufail.vercel.app/"><strong>Portfolio</strong></a> &nbsp; · &nbsp;
   <a href="https://github.com/sufail-ai?tab=repositories"><strong>Repositories</strong></a> &nbsp; · &nbsp;
-  <a href="https://softmind-hq.vercel.app/"><strong>Softmind</strong></a> &nbsp; · &nbsp;
+  <!-- <a href="https://softmind-hq.vercel.app/"><strong>Softmind</strong></a> &nbsp; · &nbsp; -->
   <a href="https://www.instagram.com/sufail.ai/"><strong>Instagram</strong></a>
 </p>
 
