@@ -35,7 +35,7 @@ A Software company.
 
 ### Top languages
 
-<img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/languages.svg?v=27165433" width="100%" alt="Top programming languages across repositories by codebase share.">
+<img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/languages.svg?v=1b17e6a5" width="100%" alt="Top programming languages across repositories by codebase share.">
 
 ### Achievements
 
@@ -46,7 +46,7 @@ A Software company.
 ### GitHub activity
 
 <a href="https://github.com/sufail-ai?tab=overview">
-  <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/activity.svg?v=cbb07ea5" width="100%" alt="GitHub activity by day, longest streak, current streak, and last commit.">
+  <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/activity.svg?v=98a6f836" width="100%" alt="GitHub activity by day, longest streak, current streak, and last commit.">
 </a>
 
 ### Coding rhythm
