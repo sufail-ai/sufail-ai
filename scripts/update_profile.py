@@ -465,70 +465,70 @@ def format_date_range(start_str: str, end_str: str, include_year: bool = True) -
 
 def render_stack_svg() -> str:
     icons = {
-        "JavaScript": '<text text-anchor="middle" y="6" fill="#76efc4" font-size="16" font-weight="700">JS</text>',
-        "TypeScript": '<text text-anchor="middle" y="6" fill="#76efc4" font-size="16" font-weight="700">TS</text>',
+        "JavaScript": '<text text-anchor="middle" y="6" fill="#e2e8f0" font-size="16" font-weight="700">JS</text>',
+        "TypeScript": '<text text-anchor="middle" y="6" fill="#e2e8f0" font-size="16" font-weight="700">TS</text>',
         "Python": (
             '<g transform="translate(-10.8 -10.8) scale(0.9)">'
-            '<path d="M11.914 0C5.82.001 6.2 2.656 6.2 2.656l.007 2.752h5.814v.826H3.9S0 5.79 0 11.976s3.404 5.96 3.404 5.96h2.03v-2.868s-.11-3.404 3.35-3.404h5.766s3.24.052 3.24-3.13V3.285S18.28 0 11.914 0zM8.708 1.894a1.045 1.045 0 110 2.09 1.045 1.045 0 010-2.09z" fill="#76efc4"/>'
-            '<path d="M12.086 24c6.094-.001 5.714-2.656 5.714-2.656l-.007-2.752h-5.814v-.826h8.121S24 18.21 24 12.024s-3.404-5.96-3.404-5.96h-2.03v2.868s.11 3.404-3.35 3.404H9.45s-3.24-.052-3.24 3.13v5.249S5.72 24 12.086 24zm3.206-1.894a1.045 1.045 0 110-2.09 1.045 1.045 0 010 2.09z" fill="#4cd9ae"/>'
+            '<path d="M11.914 0C5.82.001 6.2 2.656 6.2 2.656l.007 2.752h5.814v.826H3.9S0 5.79 0 11.976s3.404 5.96 3.404 5.96h2.03v-2.868s-.11-3.404 3.35-3.404h5.766s3.24.052 3.24-3.13V3.285S18.28 0 11.914 0zM8.708 1.894a1.045 1.045 0 110 2.09 1.045 1.045 0 010-2.09z" fill="#e2e8f0"/>'
+            '<path d="M12.086 24c6.094-.001 5.714-2.656 5.714-2.656l-.007-2.752h-5.814v-.826h8.121S24 18.21 24 12.024s-3.404-5.96-3.404-5.96h-2.03v2.868s.11 3.404-3.35 3.404H9.45s-3.24-.052-3.24 3.13v5.249S5.72 24 12.086 24zm3.206-1.894a1.045 1.045 0 110-2.09 1.045 1.045 0 010 2.09z" fill="#60a5fa"/>'
             "</g>"
         ),
         "Kotlin": (
-            '<polygon points="-9,-9 9,-9 0,0 9,9 -9,9" fill="#76efc4"/>'
-            '<polygon points="-9,-9 9,-9 0,0 -9,0" fill="#a5ffda" opacity="0.5"/>'
+            '<polygon points="-9,-9 9,-9 0,0 9,9 -9,9" fill="#60a5fa"/>'
+            '<polygon points="-9,-9 9,-9 0,0 -9,0" fill="#e2e8f0" opacity="0.65"/>'
         ),
         "Git": (
-            '<g fill="#76efc4">'
-            '<path d="M-4.5 -7V7.5 M-4.5 4 Q5.5 3 5.5 -4" stroke="#76efc4" stroke-width="2.2" fill="none"/>'
+            '<g fill="#e2e8f0">'
+            '<path d="M-4.5 -7V7.5 M-4.5 4 Q5.5 3 5.5 -4" stroke="#60a5fa" stroke-width="2.2" fill="none"/>'
             '<circle cx="-4.5" cy="-7" r="2.8"/>'
             '<circle cx="-4.5" cy="7.5" r="2.8"/>'
             '<circle cx="5.5" cy="-4.5" r="2.8"/>'
             "</g>"
         ),
         "React": (
-            '<ellipse rx="11.5" ry="4.2" transform="rotate(0)" fill="none" stroke="#76efc4" stroke-width="1.35"/>'
-            '<ellipse rx="11.5" ry="4.2" transform="rotate(60)" fill="none" stroke="#76efc4" stroke-width="1.35"/>'
-            '<ellipse rx="11.5" ry="4.2" transform="rotate(120)" fill="none" stroke="#76efc4" stroke-width="1.35"/>'
-            '<circle r="2.2" fill="#76efc4"/>'
+            '<ellipse rx="11.5" ry="4.2" transform="rotate(0)" fill="none" stroke="#60a5fa" stroke-width="1.35"/>'
+            '<ellipse rx="11.5" ry="4.2" transform="rotate(60)" fill="none" stroke="#60a5fa" stroke-width="1.35"/>'
+            '<ellipse rx="11.5" ry="4.2" transform="rotate(120)" fill="none" stroke="#60a5fa" stroke-width="1.35"/>'
+            '<circle r="2.2" fill="#e2e8f0"/>'
         ),
         "React Native": (
-            '<rect x="-7.5" y="-11.5" width="15" height="23" rx="2.8" fill="none" stroke="#4cd9ae" stroke-width="1.4"/>'
-            '<line x1="-2" y1="-9" x2="2" y2="-9" stroke="#4cd9ae" stroke-width="1.2" stroke-linecap="round"/>'
+            '<rect x="-7.5" y="-11.5" width="15" height="23" rx="2.8" fill="none" stroke="#60a5fa" stroke-width="1.4"/>'
+            '<line x1="-2" y1="-9" x2="2" y2="-9" stroke="#60a5fa" stroke-width="1.2" stroke-linecap="round"/>'
             '<g transform="translate(0 1)">'
-            '<ellipse rx="5.2" ry="2" transform="rotate(0)" fill="none" stroke="#76efc4" stroke-width="1.1"/>'
-            '<ellipse rx="5.2" ry="2" transform="rotate(60)" fill="none" stroke="#76efc4" stroke-width="1.1"/>'
-            '<ellipse rx="5.2" ry="2" transform="rotate(120)" fill="none" stroke="#76efc4" stroke-width="1.1"/>'
-            '<circle r="1.2" fill="#76efc4"/>'
+            '<ellipse rx="5.2" ry="2" transform="rotate(0)" fill="none" stroke="#e2e8f0" stroke-width="1.1"/>'
+            '<ellipse rx="5.2" ry="2" transform="rotate(60)" fill="none" stroke="#e2e8f0" stroke-width="1.1"/>'
+            '<ellipse rx="5.2" ry="2" transform="rotate(120)" fill="none" stroke="#e2e8f0" stroke-width="1.1"/>'
+            '<circle r="1.2" fill="#e2e8f0"/>'
             "</g>"
         ),
         "Flutter": (
             '<g transform="translate(-10.8 -10.8) scale(0.9)">'
-            '<path d="M14.314 0L2.3 12 6 15.7 21.684.013h-7.357z" fill="#76efc4"/>'
-            '<path d="M14.328 11.072L7.857 17.53l6.47 6.47H21.7l-6.46-6.468 6.46-6.46h-7.37z" fill="#4cd9ae"/>'
+            '<path d="M14.314 0L2.3 12 6 15.7 21.684.013h-7.357z" fill="#e2e8f0"/>'
+            '<path d="M14.328 11.072L7.857 17.53l6.47 6.47H21.7l-6.46-6.468 6.46-6.46h-7.37z" fill="#60a5fa"/>'
             "</g>"
         ),
         "Electron.js": (
-            '<circle r="11" fill="none" stroke="#4cd9ae" stroke-width="1.1" stroke-dasharray="15 5" opacity="0.7"/>'
-            '<ellipse rx="11.5" ry="4.2" transform="rotate(35)" fill="none" stroke="#76efc4" stroke-width="1.3"/>'
-            '<ellipse rx="11.5" ry="4.2" transform="rotate(-35)" fill="none" stroke="#76efc4" stroke-width="1.3"/>'
-            '<circle r="2.1" fill="#76efc4"/>'
-            '<circle cx="9.2" cy="-5.3" r="1.6" fill="#a5ffda"/>'
-            '<circle cx="-9.2" cy="5.3" r="1.6" fill="#a5ffda"/>'
+            '<circle r="11" fill="none" stroke="#60a5fa" stroke-width="1.1" stroke-dasharray="15 5" opacity="0.7"/>'
+            '<ellipse rx="11.5" ry="4.2" transform="rotate(35)" fill="none" stroke="#e2e8f0" stroke-width="1.3"/>'
+            '<ellipse rx="11.5" ry="4.2" transform="rotate(-35)" fill="none" stroke="#e2e8f0" stroke-width="1.3"/>'
+            '<circle r="2.1" fill="#e2e8f0"/>'
+            '<circle cx="9.2" cy="-5.3" r="1.6" fill="#93c5fd"/>'
+            '<circle cx="-9.2" cy="5.3" r="1.6" fill="#93c5fd"/>'
         ),
         "Node.js": (
-            '<polygon points="0,-11.5 10,-5.8 10,5.8 0,11.5 -10,5.8 -10,-5.8" fill="none" stroke="#76efc4" stroke-width="1.5"/>'
-            '<text text-anchor="middle" y="4.5" fill="#76efc4" font-size="11.5" font-weight="700">JS</text>'
+            '<polygon points="0,-11.5 10,-5.8 10,5.8 0,11.5 -10,5.8 -10,-5.8" fill="none" stroke="#60a5fa" stroke-width="1.5"/>'
+            '<text text-anchor="middle" y="4.5" fill="#e2e8f0" font-size="11.5" font-weight="700">JS</text>'
         ),
-        "Express": '<text text-anchor="middle" y="6" fill="#76efc4" font-size="16" font-weight="700">ex</text>',
+        "Express": '<text text-anchor="middle" y="6" fill="#e2e8f0" font-size="16" font-weight="700">ex</text>',
         "MongoDB": (
-            '<path d="M0 -11.5 Q-10 0 0 10.5 Q10 0 0 -11.5" fill="#76efc4"/>'
-            '<path d="M0 -2V12" stroke="#102c2a" stroke-width="1.6"/>'
+            '<path d="M0 -11.5 Q-10 0 0 10.5 Q10 0 0 -11.5" fill="#e2e8f0"/>'
+            '<path d="M0 -2V12" stroke="#0f1f3d" stroke-width="1.6"/>'
         ),
         "PostgreSQL": (
-            '<path d="M-2 -10 C-8 -10 -11 -5 -9.5 1 C-8.5 4.5 -5.5 5 -3.5 3.5 C-3.5 6.5 -1.5 8 1 8 L1.5 11.5 L4.2 11.5 L3.8 6.8 C7 6 10 2.5 10 -2.5 C10 -7.2 5.5 -10 -2 -10 Z" fill="none" stroke="#76efc4" stroke-width="1.5" stroke-linejoin="round"/>'
-            '<path d="M-5.5 -4.5 C-8 -3 -8 1 -5.5 2.5" fill="none" stroke="#4cd9ae" stroke-width="1.3" stroke-linecap="round"/>'
-            '<circle cx="2" cy="-3.5" r="1.3" fill="#76efc4"/>'
-            '<path d="M4.2 2 L6.8 4.8" stroke="#a5ffda" stroke-width="1.4" stroke-linecap="round"/>'
+            '<path d="M-2 -10 C-8 -10 -11 -5 -9.5 1 C-8.5 4.5 -5.5 5 -3.5 3.5 C-3.5 6.5 -1.5 8 1 8 L1.5 11.5 L4.2 11.5 L3.8 6.8 C7 6 10 2.5 10 -2.5 C10 -7.2 5.5 -10 -2 -10 Z" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linejoin="round"/>'
+            '<path d="M-5.5 -4.5 C-8 -3 -8 1 -5.5 2.5" fill="none" stroke="#60a5fa" stroke-width="1.3" stroke-linecap="round"/>'
+            '<circle cx="2" cy="-3.5" r="1.3" fill="#e2e8f0"/>'
+            '<path d="M4.2 2 L6.8 4.8" stroke="#93c5fd" stroke-width="1.4" stroke-linecap="round"/>'
         ),
     }
 
@@ -541,7 +541,7 @@ def render_stack_svg() -> str:
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 228" font-family="Arial, sans-serif">',
         "<title>Technologies</title>",
-        '<rect width="960" height="228" fill="#070f12" rx="18"/>',
+        '<rect width="960" height="228" fill="#060b16" rx="18"/>',
     ]
 
     y = 24.0
@@ -552,16 +552,16 @@ def render_stack_svg() -> str:
         for idx, name in enumerate(items):
             px = 28.0 + idx * (card_w + gap)
             parts.append(
-                f'<rect x="{px:.1f}" y="{y:.1f}" width="{card_w:.1f}" height="52" rx="13" fill="#0b181c" stroke="#1a3a37"/>'
+                f'<rect x="{px:.1f}" y="{y:.1f}" width="{card_w:.1f}" height="52" rx="13" fill="#0b1426" stroke="#1b3154"/>'
             )
             parts.append(
                 f'<g transform="translate({px + 26:.1f} {y + 26:.1f})">'
-                '<rect x="-18" y="-18" width="36" height="36" rx="9" fill="#102c2a" stroke="#215149"/>'
+                '<rect x="-18" y="-18" width="36" height="36" rx="9" fill="#0f1f3d" stroke="#27477a"/>'
                 f"{icons[name]}"
                 "</g>"
             )
             parts.append(
-                f'<text x="{px + 54:.1f}" y="{y + 32.5:.1f}" font-size="{font_size}" font-weight="600" fill="#deeee9">{escape(name)}</text>'
+                f'<text x="{px + 54:.1f}" y="{y + 32.5:.1f}" font-size="{font_size}" font-weight="600" fill="#f1f5f9">{escape(name)}</text>'
             )
         y += 64.0
 
@@ -572,27 +572,27 @@ def render_stack_svg() -> str:
 def achievement_icon(slug: str) -> str:
     if slug == "pull-shark":
         return (
-            '<path d="M-8 6 C-6 -3 -1 -9 6 -10 C4 -3 5 2 9 6 Z" fill="#76efc4" opacity="0.9"/>'
-            '<path d="M-9 8 H9" stroke="#a5ffda" stroke-width="1.8" stroke-linecap="round"/>'
+            '<path d="M-8 6 C-6 -3 -1 -9 6 -10 C4 -3 5 2 9 6 Z" fill="#e2e8f0" opacity="0.95"/>'
+            '<path d="M-9 8 H9" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/>'
         )
     if slug == "yolo":
         return (
-            '<path d="M2 -10 L-7 1 H0 L-2 10 L7 -1 H0 Z" fill="#76efc4"/>'
+            '<path d="M2 -10 L-7 1 H0 L-2 10 L7 -1 H0 Z" fill="#e2e8f0"/>'
         )
     if slug == "pair-extraordinaire":
         return (
-            '<circle cx="-4.5" cy="-4" r="3.5" fill="none" stroke="#76efc4" stroke-width="1.7"/>'
-            '<circle cx="4.5" cy="-4" r="3.5" fill="none" stroke="#4cd9ae" stroke-width="1.7"/>'
-            '<path d="M-10 7 C-10 3 -7.5 1.5 -4.5 1.5 C-1.5 1.5 1 3 1 7" fill="none" stroke="#76efc4" stroke-width="1.7" stroke-linecap="round"/>'
-            '<path d="M-1 7 C-1 3 1.5 1.5 4.5 1.5 C7.5 1.5 10 3 10 7" fill="none" stroke="#4cd9ae" stroke-width="1.7" stroke-linecap="round"/>'
+            '<circle cx="-4.5" cy="-4" r="3.5" fill="none" stroke="#e2e8f0" stroke-width="1.7"/>'
+            '<circle cx="4.5" cy="-4" r="3.5" fill="none" stroke="#60a5fa" stroke-width="1.7"/>'
+            '<path d="M-10 7 C-10 3 -7.5 1.5 -4.5 1.5 C-1.5 1.5 1 3 1 7" fill="none" stroke="#e2e8f0" stroke-width="1.7" stroke-linecap="round"/>'
+            '<path d="M-1 7 C-1 3 1.5 1.5 4.5 1.5 C7.5 1.5 10 3 10 7" fill="none" stroke="#60a5fa" stroke-width="1.7" stroke-linecap="round"/>'
         )
     if slug == "quickdraw":
         return (
-            '<circle r="8.5" fill="none" stroke="#76efc4" stroke-width="1.6"/>'
-            '<path d="M0 -5 V0 L4 2.5" fill="none" stroke="#a5ffda" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
-            '<path d="M-3 -10.5 H3" stroke="#4cd9ae" stroke-width="1.8" stroke-linecap="round"/>'
+            '<circle r="8.5" fill="none" stroke="#60a5fa" stroke-width="1.6"/>'
+            '<path d="M0 -5 V0 L4 2.5" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+            '<path d="M-3 -10.5 H3" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round"/>'
         )
-    return '<polygon points="0,-10 3,-3 10,-2 5,3 6,10 0,6 -6,10 -5,3 -10,-2 -3,-3" fill="#76efc4"/>'
+    return '<polygon points="0,-10 3,-3 10,-2 5,3 6,10 0,6 -6,10 -5,3 -10,-2 -3,-3" fill="#e2e8f0"/>'
 
 
 def render_achievements_svg(achievements: list[dict[str, str]]) -> str:
@@ -606,7 +606,7 @@ def render_achievements_svg(achievements: list[dict[str, str]]) -> str:
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 156" font-family="Arial, sans-serif">',
         "<title>GitHub Achievements</title>",
-        '<rect width="960" height="156" fill="#070f12" rx="18"/>',
+        '<rect width="960" height="156" fill="#060b16" rx="18"/>',
     ]
 
     for idx, item in enumerate(items):
@@ -618,26 +618,26 @@ def render_achievements_svg(achievements: list[dict[str, str]]) -> str:
         cx = px + card_w / 2.0
 
         parts.append(
-            f'<rect x="{px:.1f}" y="20" width="{card_w:.1f}" height="116" rx="14" fill="#0b181c" stroke="#1a3a37"/>'
+            f'<rect x="{px:.1f}" y="20" width="{card_w:.1f}" height="116" rx="14" fill="#0b1426" stroke="#1b3154"/>'
         )
         if tier:
             pill_w = 34.0
             pill_x = px + card_w - pill_w - 12.0
             parts.append(
-                f'<rect x="{pill_x:.1f}" y="30" width="{pill_w:.1f}" height="20" rx="10" fill="#133831" stroke="#3aa98b"/>'
-                f'<text x="{pill_x + pill_w / 2:.1f}" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#76efc4">{escape(tier)}</text>'
+                f'<rect x="{pill_x:.1f}" y="30" width="{pill_w:.1f}" height="20" rx="10" fill="#142a4f" stroke="#60a5fa"/>'
+                f'<text x="{pill_x + pill_w / 2:.1f}" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#e2e8f0">{escape(tier)}</text>'
             )
 
-        ring_stroke = "#76efc4" if tier else "#215149"
+        ring_stroke = "#93c5fd" if tier else "#27477a"
         parts.append(
             f'<g transform="translate({cx:.1f} 56)">'
-            f'<circle r="21" fill="#102c2a" stroke="{ring_stroke}" stroke-width="1.4"/>'
+            f'<circle r="21" fill="#0f1f3d" stroke="{ring_stroke}" stroke-width="1.4"/>'
             f"{achievement_icon(slug)}"
             "</g>"
         )
         parts.append(
-            f'<text x="{cx:.1f}" y="100" text-anchor="middle" font-size="{title_size}" font-weight="700" fill="#deeee9">{escape(title)}</text>'
-            f'<text x="{cx:.1f}" y="120" text-anchor="middle" font-size="{sub_size}" fill="#8fafab">{escape(subtitle)}</text>'
+            f'<text x="{cx:.1f}" y="100" text-anchor="middle" font-size="{title_size}" font-weight="700" fill="#f1f5f9">{escape(title)}</text>'
+            f'<text x="{cx:.1f}" y="120" text-anchor="middle" font-size="{sub_size}" fill="#94a3b8">{escape(subtitle)}</text>'
         )
 
     parts.append("</svg>")
@@ -646,14 +646,14 @@ def render_achievements_svg(achievements: list[dict[str, str]]) -> str:
 
 def dot_color(count: int) -> str:
     if count <= 0:
-        return "#173033"
+        return "#121e36"
     if count <= 3:
-        return "#176359"
+        return "#1b3563"
     if count <= 8:
-        return "#249c83"
+        return "#285499"
     if count <= 15:
-        return "#4cd9ae"
-    return "#a5ffda"
+        return "#60a5fa"
+    return "#e2e8f0"
 
 
 def render_activity_svg(
@@ -725,17 +725,17 @@ def render_activity_svg(
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 308" font-family="Arial, sans-serif">',
         f"<title>{escape(USERNAME)} · contributions &amp; stats</title>",
-        '<rect width="960" height="308" fill="#070f12" rx="18"/>',
-        "<style>@keyframes shine{0%,25%,100%{opacity:0}12%{opacity:.8}}"
+        '<rect width="960" height="308" fill="#060b16" rx="18"/>',
+        "<style>@keyframes shine{0%,25%,100%{opacity:0}12%{opacity:.85}}"
         ".light{opacity:0;animation:shine 8s ease-in-out infinite}"
         "@media(prefers-reduced-motion:reduce){.light{animation:none}}</style>",
-        f'<text x="28" y="45" font-size="30" font-weight="700" fill="#76efc4">{total_contribs:,} contributions</text>',
-        f'<text x="932" y="44" text-anchor="end" font-size="22" font-weight="400" fill="#91b8b4">{escape(range_label)}</text>',
+        f'<text x="28" y="45" font-size="30" font-weight="700" fill="#e2e8f0">{total_contribs:,} contributions</text>',
+        f'<text x="932" y="44" text-anchor="end" font-size="22" font-weight="400" fill="#94a3b8">{escape(range_label)}</text>',
     ]
 
     for lx, m_text in month_labels:
         parts.append(
-            f'<text x="{lx:.0f}" y="78" font-size="17" font-weight="400" fill="#8fafab">{escape(m_text)}</text>'
+            f'<text x="{lx:.0f}" y="78" font-size="17" font-weight="400" fill="#94a3b8">{escape(m_text)}</text>'
         )
 
     for col_idx in range(num_cols):
@@ -749,7 +749,7 @@ def render_activity_svg(
             )
             if cnt > 0:
                 parts.append(
-                    f'<circle class="light" cx="{cx:.0f}" cy="{cy}" r="6" fill="#d0fff1" style="animation-delay:{delay:.3f}s"/>'
+                    f'<circle class="light" cx="{cx:.0f}" cy="{cy}" r="6" fill="#f8fafc" style="animation-delay:{delay:.3f}s"/>'
                 )
 
     # Bottom stats strip
@@ -761,37 +761,37 @@ def render_activity_svg(
     long_val = f"{long_len} day" if long_len == 1 else f"{long_len} days"
     cur_val = f"{cur_len} day" if cur_len == 1 else f"{cur_len} days"
 
-    parts.append('<line x1="28" y1="234" x2="932" y2="234" stroke="#132b2f" stroke-width="1"/>')
+    parts.append('<line x1="28" y1="234" x2="932" y2="234" stroke="#13233d" stroke-width="1"/>')
 
     # Longest streak block
     parts.append(
         '<g transform="translate(28 250)">'
-        '<path d="M5.5 0.5 C7.5 3.2 8.5 5 8.5 7 A4 4 0 0 1 0.5 7 C0.5 4.8 2 3.2 3.2 2 C3.4 3.4 4.2 4 4.8 4 C4.4 2.5 4.8 1.4 5.5 0.5 Z" fill="#76efc4"/>'
-        '<text x="15" y="10" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#8fafab">LONGEST STREAK</text>'
-        f'<text x="0" y="36" font-size="20" font-weight="700" fill="#76efc4">{escape(long_val)}'
-        f'<tspan font-size="13" font-weight="400" fill="#91b8b4"> · {escape(long_range)}</tspan></text>'
+        '<path d="M5.5 0.5 C7.5 3.2 8.5 5 8.5 7 A4 4 0 0 1 0.5 7 C0.5 4.8 2 3.2 3.2 2 C3.4 3.4 4.2 4 4.8 4 C4.4 2.5 4.8 1.4 5.5 0.5 Z" fill="#60a5fa"/>'
+        '<text x="15" y="10" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#94a3b8">LONGEST STREAK</text>'
+        f'<text x="0" y="36" font-size="20" font-weight="700" fill="#e2e8f0">{escape(long_val)}'
+        f'<tspan font-size="13" font-weight="400" fill="#94a3b8"> · {escape(long_range)}</tspan></text>'
         "</g>"
     )
 
     # Current streak block
     parts.append(
         '<g transform="translate(365 250)">'
-        '<path d="M5.5 0.5 L1 6.5 H5 L3.8 11.5 L9.5 5 H5.5 Z" fill="#4cd9ae"/>'
-        '<text x="15" y="10" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#8fafab">CURRENT STREAK</text>'
-        f'<text x="0" y="36" font-size="20" font-weight="700" fill="#deeee9">{escape(cur_val)}'
-        f'<tspan font-size="13" font-weight="400" fill="#91b8b4"> · {escape(cur_range)}</tspan></text>'
+        '<path d="M5.5 0.5 L1 6.5 H5 L3.8 11.5 L9.5 5 H5.5 Z" fill="#93c5fd"/>'
+        '<text x="15" y="10" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#94a3b8">CURRENT STREAK</text>'
+        f'<text x="0" y="36" font-size="20" font-weight="700" fill="#f1f5f9">{escape(cur_val)}'
+        f'<tspan font-size="13" font-weight="400" fill="#94a3b8"> · {escape(cur_range)}</tspan></text>'
         "</g>"
     )
 
     # Last commit block
     parts.append(
         '<g transform="translate(658 250)">'
-        '<circle cx="5.5" cy="5.5" r="3" fill="none" stroke="#76efc4" stroke-width="1.8"/>'
-        '<line x1="0" y1="5.5" x2="2.5" y2="5.5" stroke="#76efc4" stroke-width="1.8" stroke-linecap="round"/>'
-        '<line x1="8.5" y1="5.5" x2="11" y2="5.5" stroke="#76efc4" stroke-width="1.8" stroke-linecap="round"/>'
-        '<text x="16" y="10" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#8fafab">LAST COMMIT</text>'
-        f'<text x="0" y="36" font-size="20" font-weight="700" fill="#76efc4">{escape(last_commit_text)}'
-        f'<tspan font-size="13" font-weight="400" fill="#91b8b4"> · {escape(last_commit_context)}</tspan></text>'
+        '<circle cx="5.5" cy="5.5" r="3" fill="none" stroke="#60a5fa" stroke-width="1.8"/>'
+        '<line x1="0" y1="5.5" x2="2.5" y2="5.5" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/>'
+        '<line x1="8.5" y1="5.5" x2="11" y2="5.5" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/>'
+        '<text x="16" y="10" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#94a3b8">LAST COMMIT</text>'
+        f'<text x="0" y="36" font-size="20" font-weight="700" fill="#93c5fd">{escape(last_commit_text)}'
+        f'<tspan font-size="13" font-weight="400" fill="#94a3b8"> · {escape(last_commit_context)}</tspan></text>'
         "</g>"
     )
 
@@ -1083,27 +1083,27 @@ def compute_archetype(
 def archetype_icon(kind: str) -> str:
     if kind == "owl":
         return (
-            '<path d="M4 -8 A8.5 8.5 0 1 0 10 4 A6.8 6.8 0 1 1 4 -8 Z" fill="#76efc4"/>'
-            '<circle cx="-5" cy="-5" r="1.2" fill="#a5ffda"/>'
+            '<path d="M4 -8 A8.5 8.5 0 1 0 10 4 A6.8 6.8 0 1 1 4 -8 Z" fill="#e2e8f0"/>'
+            '<circle cx="-5" cy="-5" r="1.2" fill="#93c5fd"/>'
         )
     if kind == "sun":
         return (
-            '<circle r="4.8" fill="#76efc4"/>'
-            '<path d="M0 -9.5 V-7.2 M0 7.2 V9.5 M-9.5 0 H-7.2 M7.2 0 H9.5 M-6.7 -6.7 L-5.1 -5.1 M5.1 5.1 L6.7 6.7 M-6.7 6.7 L-5.1 5.1 M5.1 -5.1 L6.7 -6.7" stroke="#a5ffda" stroke-width="1.6" stroke-linecap="round"/>'
+            '<circle r="4.8" fill="#e2e8f0"/>'
+            '<path d="M0 -9.5 V-7.2 M0 7.2 V9.5 M-9.5 0 H-7.2 M7.2 0 H9.5 M-6.7 -6.7 L-5.1 -5.1 M5.1 5.1 L6.7 6.7 M-6.7 6.7 L-5.1 5.1 M5.1 -5.1 L6.7 -6.7" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round"/>'
         )
     if kind == "flame":
         return (
-            '<circle class="flame-glow" cy="1" r="12" fill="#76efc4"/>'
+            '<circle class="flame-glow" cy="1" r="12" fill="#3b82f6"/>'
             '<g class="flame-outer">'
-            '<path d="M1 -10 C4.5 -5 7 -2 7 2 A7 7 0 0 1 -7 2 C-7 -2 -4.5 -5 -2.5 -7.2 C-2 -4.5 -0.8 -3.5 0.2 -3.5 C-0.5 -6 0 -8.2 1 -10 Z" fill="#76efc4"/>'
-            '<path class="flame-core" d="M0 -1 C2 1 3 2.5 3 4.2 A3 3 0 0 1 -3 4.2 C-3 2.5 -1.8 1 0 -1 Z" fill="#102c2a"/>'
+            '<path d="M1 -10 C4.5 -5 7 -2 7 2 A7 7 0 0 1 -7 2 C-7 -2 -4.5 -5 -2.5 -7.2 C-2 -4.5 -0.8 -3.5 0.2 -3.5 C-0.5 -6 0 -8.2 1 -10 Z" fill="#60a5fa"/>'
+            '<path class="flame-core" d="M0 -1 C2 1 3 2.5 3 4.2 A3 3 0 0 1 -3 4.2 C-3 2.5 -1.8 1 0 -1 Z" fill="#f1f5f9"/>'
             "</g>"
-            '<circle class="flame-spark" cx="1.8" cy="-8.5" r="1.2" fill="#a5ffda"/>'
+            '<circle class="flame-spark" cx="1.8" cy="-8.5" r="1.2" fill="#f8fafc"/>'
         )
     if kind == "bolt":
-        return '<path d="M2 -10 L-7 1 H0 L-2 10 L7 -1 H0 Z" fill="#76efc4"/>'
+        return '<path d="M2 -10 L-7 1 H0 L-2 10 L7 -1 H0 Z" fill="#e2e8f0"/>'
     return (
-        '<path d="M-3 -6 L-9 0 L-3 6 M3 -6 L9 0 L3 6 M1 -7 L-1 7" fill="none" stroke="#76efc4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<path d="M-3 -6 L-9 0 L-3 6 M3 -6 L9 0 L3 6 M1 -7 L-1 7" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
     )
 
 
@@ -1155,47 +1155,47 @@ def render_rhythm_svg(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 214" font-family="Arial, sans-serif">',
         f"<title>{escape(USERNAME)} · coding rhythm &amp; archetype</title>",
         '<defs><linearGradient id="waveFill" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0%" stop-color="#76efc4" stop-opacity="0.34"/>'
-        '<stop offset="100%" stop-color="#0b181c" stop-opacity="0.02"/>'
+        '<stop offset="0%" stop-color="#3b82f6" stop-opacity="0.36"/>'
+        '<stop offset="100%" stop-color="#0b1426" stop-opacity="0.02"/>'
         "</linearGradient></defs>",
-        "<style>@keyframes peakPulse{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.75;transform:scale(1.45)}}"
+        "<style>@keyframes peakPulse{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.8;transform:scale(1.45)}}"
         "@keyframes flameDance{0%,100%{transform:scale(1,1) skewX(0deg)}25%{transform:scale(.95,1.08) skewX(-3deg)}55%{transform:scale(1.04,.96) skewX(2.5deg)}80%{transform:scale(.98,1.05) skewX(-1.5deg)}}"
         "@keyframes flameCore{0%,100%{transform:scale(1,1)}50%{transform:scale(.88,1.15)}}"
-        "@keyframes flameGlow{0%,100%{opacity:.10;transform:scale(.95)}50%{opacity:.24;transform:scale(1.12)}}"
+        "@keyframes flameGlow{0%,100%{opacity:.14;transform:scale(.95)}50%{opacity:.32;transform:scale(1.12)}}"
         "@keyframes sparkRise{0%{opacity:0;transform:translate(0,1px) scale(.7)}30%{opacity:.95}100%{opacity:0;transform:translate(-1.5px,-5px) scale(.3)}}"
         ".peak-ring{transform-box:fill-box;transform-origin:center;animation:peakPulse 2.8s ease-in-out infinite}"
         ".flame-outer{transform-box:fill-box;transform-origin:50% 95%;animation:flameDance 1.8s ease-in-out infinite}"
         ".flame-core{transform-box:fill-box;transform-origin:50% 90%;animation:flameCore 1.2s ease-in-out infinite}"
         ".flame-glow{transform-box:fill-box;transform-origin:center;animation:flameGlow 1.8s ease-in-out infinite}"
         ".flame-spark{transform-box:fill-box;transform-origin:center;animation:sparkRise 1.6s ease-out infinite}"
-        "@media(prefers-reduced-motion:reduce){.peak-ring,.flame-outer,.flame-core,.flame-glow,.flame-spark{animation:none}.peak-ring{opacity:.4}.flame-glow{opacity:.14}.flame-spark{opacity:0}}</style>",
-        '<rect width="960" height="214" fill="#070f12" rx="18"/>',
+        "@media(prefers-reduced-motion:reduce){.peak-ring,.flame-outer,.flame-core,.flame-glow,.flame-spark{animation:none}.peak-ring{opacity:.4}.flame-glow{opacity:.18}.flame-spark{opacity:0}}</style>",
+        '<rect width="960" height="214" fill="#060b16" rx="18"/>',
         # Left panel: Coding Rhythm
-        '<rect x="28" y="20" width="570" height="174" rx="14" fill="#0b181c" stroke="#1a3a37"/>',
+        '<rect x="28" y="20" width="570" height="174" rx="14" fill="#0b1426" stroke="#1b3154"/>',
         '<g transform="translate(48 36)">'
-        '<circle cx="5.5" cy="5.5" r="4.5" fill="none" stroke="#76efc4" stroke-width="1.5"/>'
-        '<path d="M5.5 3 V5.7 L7.5 6.8" fill="none" stroke="#a5ffda" stroke-width="1.4" stroke-linecap="round"/>'
-        '<text x="16" y="9.5" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#8fafab">CODING RHYTHM</text>'
+        '<circle cx="5.5" cy="5.5" r="4.5" fill="none" stroke="#60a5fa" stroke-width="1.5"/>'
+        '<path d="M5.5 3 V5.7 L7.5 6.8" fill="none" stroke="#e2e8f0" stroke-width="1.4" stroke-linecap="round"/>'
+        '<text x="16" y="9.5" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#94a3b8">CODING RHYTHM</text>'
         "</g>",
-        f'<text x="578" y="45.5" text-anchor="end" font-size="13" font-weight="700" fill="#76efc4">{escape(peak_window)}</text>',
-        '<line x1="52" y1="74" x2="574" y2="74" stroke="#132b2f" stroke-dasharray="3 4"/>',
-        '<line x1="52" y1="113" x2="574" y2="113" stroke="#132b2f" stroke-dasharray="3 4"/>',
-        '<line x1="52" y1="152" x2="574" y2="152" stroke="#173438"/>',
+        f'<text x="578" y="45.5" text-anchor="end" font-size="13" font-weight="700" fill="#e2e8f0">{escape(peak_window)}</text>',
+        '<line x1="52" y1="74" x2="574" y2="74" stroke="#13233d" stroke-dasharray="3 4"/>',
+        '<line x1="52" y1="113" x2="574" y2="113" stroke="#13233d" stroke-dasharray="3 4"/>',
+        '<line x1="52" y1="152" x2="574" y2="152" stroke="#182d4f"/>',
         f'<path d="{area_d}" fill="url(#waveFill)"/>',
-        f'<path d="{line_d}" fill="none" stroke="#76efc4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+        f'<path d="{line_d}" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
     ]
 
     if any(hours):
         parts.append(
-            f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{px:.1f}" y2="{base_y:.1f}" stroke="#249c83" stroke-dasharray="2 3"/>'
-            f'<circle class="peak-ring" cx="{px:.1f}" cy="{py:.1f}" r="6.5" fill="#76efc4"/>'
-            f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.5" fill="#a5ffda" stroke="#0b181c" stroke-width="1.4"/>'
+            f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{px:.1f}" y2="{base_y:.1f}" stroke="#285499" stroke-dasharray="2 3"/>'
+            f'<circle class="peak-ring" cx="{px:.1f}" cy="{py:.1f}" r="6.5" fill="#93c5fd"/>'
+            f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.5" fill="#f8fafc" stroke="#0b1426" stroke-width="1.4"/>'
         )
 
     for h_idx, label in ticks:
         tx = x0 + h_idx * step_x
         parts.append(
-            f'<text x="{tx:.1f}" y="174" text-anchor="middle" font-size="10.5" fill="#8fafab">{label}</text>'
+            f'<text x="{tx:.1f}" y="174" text-anchor="middle" font-size="10.5" fill="#94a3b8">{label}</text>'
         )
 
     # Right panel: Developer Archetype
@@ -1208,21 +1208,21 @@ def render_rhythm_svg(
 
     parts.extend(
         [
-            '<rect x="614" y="20" width="318" height="174" rx="14" fill="#0b181c" stroke="#1a3a37"/>',
-            '<text x="634" y="45.5" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#8fafab">DEVELOPER ARCHETYPE</text>',
+            '<rect x="614" y="20" width="318" height="174" rx="14" fill="#0b1426" stroke="#1b3154"/>',
+            '<text x="634" y="45.5" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#94a3b8">DEVELOPER ARCHETYPE</text>',
             '<g transform="translate(654 82)">'
-            '<rect x="-20" y="-20" width="40" height="40" rx="11" fill="#102c2a" stroke="#76efc4" stroke-width="1.2"/>'
+            '<rect x="-20" y="-20" width="40" height="40" rx="11" fill="#0f1f3d" stroke="#93c5fd" stroke-width="1.2"/>'
             f"{archetype_icon(a_icon)}"
             "</g>",
-            f'<text x="686" y="79" font-size="21" font-weight="700" fill="#deeee9">{escape(a_title)}</text>',
-            f'<text x="686" y="99" font-size="12.5" fill="#76efc4">{escape(a_sub)}</text>',
-            '<line x1="634" y1="118" x2="912" y2="118" stroke="#132b2f"/>',
-            '<text x="634" y="138" font-size="12" fill="#8fafab">All-time</text>',
-            f'<text x="912" y="138" text-anchor="end" font-size="12.5" font-weight="700" fill="#76efc4">{escape(all_time_val)}</text>',
-            '<text x="634" y="158" font-size="12" fill="#8fafab">Peak day</text>',
-            f'<text x="912" y="158" text-anchor="end" font-size="12.5" font-weight="600" fill="#deeee9">{escape(peak_val)}</text>',
-            '<text x="634" y="178" font-size="12" fill="#8fafab">Consistency</text>',
-            f'<text x="912" y="178" text-anchor="end" font-size="12.5" font-weight="600" fill="#deeee9">{escape(cons_val)}</text>',
+            f'<text x="686" y="79" font-size="21" font-weight="700" fill="#f1f5f9">{escape(a_title)}</text>',
+            f'<text x="686" y="99" font-size="12.5" fill="#93c5fd">{escape(a_sub)}</text>',
+            '<line x1="634" y1="118" x2="912" y2="118" stroke="#13233d"/>',
+            '<text x="634" y="138" font-size="12" fill="#94a3b8">All-time</text>',
+            f'<text x="912" y="138" text-anchor="end" font-size="12.5" font-weight="700" fill="#e2e8f0">{escape(all_time_val)}</text>',
+            '<text x="634" y="158" font-size="12" fill="#94a3b8">Peak day</text>',
+            f'<text x="912" y="158" text-anchor="end" font-size="12.5" font-weight="600" fill="#f1f5f9">{escape(peak_val)}</text>',
+            '<text x="634" y="178" font-size="12" fill="#94a3b8">Consistency</text>',
+            f'<text x="912" y="178" text-anchor="end" font-size="12.5" font-weight="600" fill="#f1f5f9">{escape(cons_val)}</text>',
             "</svg>",
         ]
     )
@@ -1333,7 +1333,7 @@ def render_languages_svg(
     repo_count: int,
     includes_private: bool,
 ) -> str:
-    palette = ["#76efc4", "#4cd9ae", "#249c83", "#56c2d6", "#a5ffda", "#2b6b68"]
+    palette = ["#e2e8f0", "#60a5fa", "#3b82f6", "#93c5fd", "#cbd5e1", "#1e3a5f"]
     total_bytes = sum(v for _, v in langs)
 
     display_langs: list[tuple[str, int]] = []
@@ -1360,14 +1360,14 @@ def render_languages_svg(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {card_h}" font-family="Arial, sans-serif">',
         f"<title>{escape(USERNAME)} · top languages</title>",
         '<defs><clipPath id="langBarClip"><rect x="48" y="62" width="864" height="14" rx="7"/></clipPath></defs>',
-        f'<rect width="960" height="{card_h}" fill="#070f12" rx="18"/>',
-        f'<rect x="28" y="20" width="904" height="{inner_h}" rx="14" fill="#0b181c" stroke="#1a3a37"/>',
+        f'<rect width="960" height="{card_h}" fill="#060b16" rx="18"/>',
+        f'<rect x="28" y="20" width="904" height="{inner_h}" rx="14" fill="#0b1426" stroke="#1b3154"/>',
         '<g transform="translate(48 36)">'
-        '<path d="M4.5 2 L1 5.5 L4.5 9 M9.5 2 L13 5.5 L9.5 9 M7.8 1.5 L6.2 9.5" fill="none" stroke="#76efc4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
-        '<text x="19" y="9.5" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#8fafab">TOP LANGUAGES</text>'
+        '<path d="M4.5 2 L1 5.5 L4.5 9 M9.5 2 L13 5.5 L9.5 9 M7.8 1.5 L6.2 9.5" fill="none" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<text x="19" y="9.5" font-size="11.5" font-weight="700" letter-spacing="0.9" fill="#94a3b8">TOP LANGUAGES</text>'
         "</g>",
-        f'<text x="912" y="45.5" text-anchor="end" font-size="13" font-weight="700" fill="#76efc4">{right_label}</text>',
-        '<rect x="48" y="62" width="864" height="14" rx="7" fill="#132b2f"/>',
+        f'<text x="912" y="45.5" text-anchor="end" font-size="13" font-weight="700" fill="#e2e8f0">{right_label}</text>',
+        '<rect x="48" y="62" width="864" height="14" rx="7" fill="#13233d"/>',
     ]
 
     if total_bytes > 0 and display_langs:
@@ -1387,9 +1387,9 @@ def render_languages_svg(
                 f"<title>{escape(name)} · {pct:.1f}%</title></rect>"
             )
             if idx > 0 and cur_x < 912.0:
-                parts.append(f'<rect x="{cur_x - 1:.2f}" y="62" width="2" height="14" fill="#0b181c"/>')
+                parts.append(f'<rect x="{cur_x - 1:.2f}" y="62" width="2" height="14" fill="#0b1426"/>')
             cur_x += seg_w
-        parts.append('<rect x="48" y="62" width="864" height="3" fill="#ffffff" opacity="0.10"/>')
+        parts.append('<rect x="48" y="62" width="864" height="3" fill="#ffffff" opacity="0.14"/>')
         parts.append("</g>")
 
         for idx, (name, val) in enumerate(display_langs):
@@ -1399,10 +1399,10 @@ def render_languages_svg(
             row_y = 104 + row * 28
             color = palette[idx % len(palette)]
             pct = (val / total_bytes) * 100.0
-            pct_fill = "#76efc4" if idx == 0 else "#91b8b4"
+            pct_fill = "#e2e8f0" if idx == 0 else "#94a3b8"
             parts.append(
                 f'<circle cx="{col_x + 5}" cy="{row_y - 4.5}" r="4.5" fill="{color}"/>'
-                f'<text x="{col_x + 17}" y="{row_y}" font-size="13.5" font-weight="600" fill="#deeee9">{escape(name)}</text>'
+                f'<text x="{col_x + 17}" y="{row_y}" font-size="13.5" font-weight="600" fill="#f1f5f9">{escape(name)}</text>'
                 f'<text x="{col_x + 272}" y="{row_y}" text-anchor="end" font-size="13" font-weight="600" fill="{pct_fill}">{pct:.1f}%</text>'
             )
 

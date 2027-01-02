@@ -31,24 +31,24 @@ A Software company.
 
 ### My stack
 
-<img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/stack.svg?v=4ed14c93" width="100%" alt="JavaScript, TypeScript, Python, Kotlin, Git, React, React Native, Flutter, Electron.js, Node.js, Express, MongoDB, PostgreSQL and Postgres.js">
+<img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/stack.svg?v=54bcd11c" width="100%" alt="JavaScript, TypeScript, Python, Kotlin, Git, React, React Native, Flutter, Electron.js, Node.js, Express, MongoDB, PostgreSQL and Postgres.js">
 
 ### Top languages
 
-<img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/languages.svg?v=d66f800a" width="100%" alt="Top programming languages across repositories by codebase share.">
+<img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/languages.svg?v=27165433" width="100%" alt="Top programming languages across repositories by codebase share.">
 
 ### Achievements
 
 <a href="https://github.com/sufail-ai?tab=achievements">
-  <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/achievements.svg?v=414d8a1b" width="100%" alt="GitHub Achievements: Pull Shark x3, YOLO, Pair Extraordinaire, and Quickdraw">
+  <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/achievements.svg?v=ad0a3026" width="100%" alt="GitHub Achievements: Pull Shark x3, YOLO, Pair Extraordinaire, and Quickdraw">
 </a>
 
 ### GitHub activity
 
 <a href="https://github.com/sufail-ai?tab=overview">
-  <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/activity.svg?v=a19ca6e3" width="100%" alt="GitHub activity by day, longest streak, current streak, and last commit.">
+  <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/activity.svg?v=e05be4a5" width="100%" alt="GitHub activity by day, longest streak, current streak, and last commit.">
 </a>
 
 ### Coding rhythm
 
-<img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/rhythm.svg?v=2fd7cdbf" width="100%" alt="24-hour coding rhythm waveform and dynamic developer archetype.">
+<img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/rhythm.svg?v=212fc985" width="100%" alt="24-hour coding rhythm waveform and dynamic developer archetype.">
