@@ -40,7 +40,7 @@ A Software company.
 ### Achievements
 
 <a href="https://github.com/sufail-ai?tab=achievements">
-  <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/achievements.svg?v=ad0a3026" width="100%" alt="GitHub Achievements: Pull Shark x3, YOLO, Pair Extraordinaire, and Quickdraw">
+  <img src="https://raw.githubusercontent.com/sufail-ai/sufail-ai/main/assets/achievements.svg?v=677eba8f" width="100%" alt="GitHub Achievements: Pull Shark x3, YOLO, Pair Extraordinaire, and Quickdraw">
 </a>
 
 ### GitHub activity

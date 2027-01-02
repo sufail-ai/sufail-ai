@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import html
 import json
@@ -23,6 +24,17 @@ USERNAME = "sufail-ai"
 PROFILE_REPO = "sufail-ai/sufail-ai"
 ROOT_DIR = Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT_DIR / "assets"
+BADGES_DIR = ASSETS_DIR / "badges"
+
+LOCAL_BADGE_URLS: dict[str, str] = {
+    "pull-shark": "https://github.githubassets.com/assets/pull-shark-silver-0643f87ac9fd.png",
+    "yolo": "https://github.githubassets.com/assets/yolo-default-be0bbff04951.png",
+    "pair-extraordinaire": "https://github.githubassets.com/assets/pair-extraordinaire-default-579438a20e01.png",
+    "quickdraw": "https://github.githubassets.com/assets/quickdraw-default-39c6aec8ff89.png",
+}
+
+_BADGE_CACHE: dict[tuple[str, str], str] = {}
+_BADGE_LOCK = threading.Lock()
 
 ACHIEVEMENT_META: dict[str, tuple[str, str]] = {
     "pull-shark": ("Pull Shark", "Merged pull requests"),
@@ -134,13 +146,15 @@ def parse_achievements_html(raw_html: str) -> list[dict[str, str]]:
         seen.add(slug)
         alt_m = re.search(r'alt="Achievement:\s*([^"]+)"', body)
         tier_m = re.search(r'achievement-tier-label[^>]*>([^<]+)<', body)
+        img_m = re.search(r'src="([^"]+)"', body)
         title = (
             html.unescape(alt_m.group(1)).strip()
             if alt_m
             else ACHIEVEMENT_META.get(slug, (slug.replace("-", " ").title(), ""))[0]
         )
         tier = html.unescape(tier_m.group(1)).strip() if tier_m else ""
-        items.append({"slug": slug, "title": title, "tier": tier})
+        img_url = html.unescape(img_m.group(1)).strip() if img_m else ""
+        items.append({"slug": slug, "title": title, "tier": tier, "img_url": img_url})
     return items
 
 
@@ -595,6 +609,42 @@ def achievement_icon(slug: str) -> str:
     return '<polygon points="0,-10 3,-3 10,-2 5,3 6,10 0,6 -6,10 -5,3 -10,-2 -3,-3" fill="#e2e8f0"/>'
 
 
+def get_badge_data_uri(slug: str, img_url: str = "") -> str | None:
+    if not re.fullmatch(r"[a-z0-9-]+", slug):
+        return None
+    cache_key = (slug, img_url)
+    with _BADGE_LOCK:
+        if cache_key in _BADGE_CACHE:
+            return _BADGE_CACHE[cache_key]
+
+    local_path = BADGES_DIR / f"{slug}.png"
+    raw_bytes: bytes | None = None
+    mime = "image/png"
+
+    if local_path.exists() and (not img_url or img_url == LOCAL_BADGE_URLS.get(slug)):
+        raw_bytes = local_path.read_bytes()
+    elif img_url.startswith("https://github.githubassets.com/"):
+        try:
+            req = urllib.request.Request(img_url, headers={"User-Agent": "sufail-ai-profile-updater"})
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                raw_bytes = resp.read()
+            if img_url.lower().endswith(".webp"):
+                mime = "image/webp"
+        except Exception:
+            if local_path.exists():
+                raw_bytes = local_path.read_bytes()
+    elif local_path.exists():
+        raw_bytes = local_path.read_bytes()
+
+    if not raw_bytes:
+        return None
+
+    uri = f"data:{mime};base64,{base64.b64encode(raw_bytes).decode('ascii')}"
+    with _BADGE_LOCK:
+        _BADGE_CACHE[cache_key] = uri
+    return uri
+
+
 def render_achievements_svg(achievements: list[dict[str, str]]) -> str:
     items = achievements or FALLBACK_ACHIEVEMENTS
     n = len(items)
@@ -614,6 +664,7 @@ def render_achievements_svg(achievements: list[dict[str, str]]) -> str:
         title = item.get("title") or ACHIEVEMENT_META.get(slug, (slug, ""))[0]
         subtitle = ACHIEVEMENT_META.get(slug, (title, "GitHub Achievement"))[1]
         tier = item.get("tier", "")
+        img_url = item.get("img_url", "")
         px = 28.0 + idx * (card_w + gap)
         cx = px + card_w / 2.0
 
@@ -629,15 +680,26 @@ def render_achievements_svg(achievements: list[dict[str, str]]) -> str:
             )
 
         ring_stroke = "#93c5fd" if tier else "#27477a"
+        data_uri = get_badge_data_uri(slug, img_url)
+        if data_uri:
+            icon_markup = (
+                f'<circle r="25" fill="#0f1f3d" stroke="{ring_stroke}" stroke-width="1.2"/>'
+                f'<image x="-24" y="-24" width="48" height="48" href="{data_uri}"/>'
+            )
+        else:
+            icon_markup = (
+                f'<circle r="21" fill="#0f1f3d" stroke="{ring_stroke}" stroke-width="1.4"/>'
+                f"{achievement_icon(slug)}"
+            )
+
         parts.append(
-            f'<g transform="translate({cx:.1f} 56)">'
-            f'<circle r="21" fill="#0f1f3d" stroke="{ring_stroke}" stroke-width="1.4"/>'
-            f"{achievement_icon(slug)}"
+            f'<g transform="translate({cx:.1f} 54)">'
+            f"{icon_markup}"
             "</g>"
         )
         parts.append(
-            f'<text x="{cx:.1f}" y="100" text-anchor="middle" font-size="{title_size}" font-weight="700" fill="#f1f5f9">{escape(title)}</text>'
-            f'<text x="{cx:.1f}" y="120" text-anchor="middle" font-size="{sub_size}" fill="#94a3b8">{escape(subtitle)}</text>'
+            f'<text x="{cx:.1f}" y="102" text-anchor="middle" font-size="{title_size}" font-weight="700" fill="#f1f5f9">{escape(title)}</text>'
+            f'<text x="{cx:.1f}" y="121" text-anchor="middle" font-size="{sub_size}" fill="#94a3b8">{escape(subtitle)}</text>'
         )
 
     parts.append("</svg>")
